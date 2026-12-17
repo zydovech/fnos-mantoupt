@@ -1,6 +1,7 @@
 <script setup>
 import { computed, nextTick, onMounted, onUnmounted, shallowRef } from 'vue'
 import { ChevronLeft, ChevronRight, Search, Star } from 'lucide-vue-next'
+import FeaturedReel from './FeaturedReel.vue'
 import { TMDBAPI } from '../utils/api.js'
 
 defineEmits(['pick'])
@@ -8,6 +9,17 @@ const kind = shallowRef('movie')
 const items = shallowRef({})
 const posters = computed(() => items.value[kind.value])
 const first = computed(() => posters.value?.find(item => item.backdrop_path))
+const phone = window.matchMedia('(max-width:700px)')
+const mobile = shallowRef(phone.matches)
+const featured = computed(() => {
+  if (!mobile.value) return []
+  if (!posters.value) return null
+  return posters.value.filter(item => item.backdrop_path).slice(0, Math.min(5, Math.floor(posters.value.length / 2)))
+})
+const rail = computed(() => posters.value?.filter(item => !featured.value?.includes(item)))
+function layoutChanged() {
+  mobile.value = phone.matches
+}
 const reel = shallowRef(null)
 const atStart = shallowRef(true)
 const atEnd = shallowRef(false)
@@ -40,16 +52,22 @@ function slide(direction) {
   reel.value.scrollBy({ left: direction * reel.value.clientWidth })
 }
 onMounted(() => {
+  phone.addEventListener('change', layoutChanged)
   observer = new ResizeObserver(measure)
   observer.observe(reel.value)
   show(kind.value)
 })
-onUnmounted(() => observer.disconnect())
+onUnmounted(() => {
+  phone.removeEventListener('change', layoutChanged)
+  observer.disconnect()
+})
 </script>
 
 <template>
   <section class="spotlight">
-    <div v-if="first" class="mood" :style="{ backgroundImage:'url(' + base + '/w780' + first.backdrop_path + ')' }"></div>
+    <FeaturedReel v-if="!featured || featured.length" :key="kind" :films="featured || []" :kind="kind"
+      @pick="(title,type) => $emit('pick', title, type)" />
+    <div v-if="!mobile && first" class="mood" :style="{ backgroundImage:'url(' + base + '/w780' + first.backdrop_path + ')' }"></div>
     <div class="spot-head">
       <h2>本周热门</h2>
       <div class="types">
@@ -61,7 +79,7 @@ onUnmounted(() => observer.disconnect())
     </div>
     <div ref="reel" class="reel" @scroll.passive="measure">
       <template v-if="!posters"><div v-for="n in 12" :key="n" class="shell"></div></template>
-      <a v-else v-for="item in posters" :key="item.id" href="#" class="poster"
+      <a v-else v-for="item in rail" :key="item.id" href="#" class="poster"
         :title="'搜索《' + (item.title || item.name) + '》'" @click.prevent="$emit('pick', item.title || item.name, kind)">
         <div class="art">
           <img :src="base + '/w342' + item.poster_path" alt="" loading="lazy" referrerpolicy="no-referrer"
@@ -117,15 +135,28 @@ a[aria-disabled=true] { opacity:.36; pointer-events:none; }
 @media(min-width:1480px){.reel{--number:9;--gap:20px}}
 @media(max-width:980px){.reel{--number:6;--gap:14px}}
 @media(max-width:810px){.reel{--number:5;--gap:12px}}
-@media(max-width:660px){.reel{--number:4}}
-@media(max-width:520px){
-  .spotlight{margin:20px 0}
-  .reel{--number:3;--gap:10px}
-  h2{font-size:17px}
-  .caption{padding-top:7px;font-size:13px}
-  .spot-head{margin-bottom:12px}
-  .types{margin-left:4px}
-  .types a{padding:0 10px}
-  .rating{top:6px;right:6px;font-size:11px}
+@media(max-width:700px){
+  .spotlight{ margin:20px 0; }
+  .spotlight:has(.feature){ margin-top:0; }
+  .spot-head { margin-bottom:10px; justify-content:space-between; height:44px; }
+  h2{font-size:20px;letter-spacing:0;font-weight:650}
+  .types{margin:0;gap:0;border-radius:10px;background:#21242a;padding:3px}
+  .types a{position:relative;font-size:13px;padding:0 15px;line-height:28px;border-radius:8px}
+  .types a::after{content:'';position:absolute;inset:-8px 0}
+  .spot-head .prev,.spot-head .next{display:none}
+  .reel{
+    --gap:12px;
+    margin:0 calc(-1 * var(--gutter));
+    padding:0 var(--gutter);
+    scroll-padding-inline:var(--gutter);
+    grid-auto-columns:clamp(96px,28vw,149px);
+    overscroll-behavior-x:contain;
+    scroll-behavior:auto;
+  }
+  .art,.shell{border-radius:10px}
+  .caption{padding-top:8px;font-size:14px}
+  .rating{top:6px;right:6px;font-size:11px;gap:3px;padding-inline:5px}
+  .overlay{display:none}
+  .poster:active{opacity:.78}
 }
 </style>

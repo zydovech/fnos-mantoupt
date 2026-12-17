@@ -118,7 +118,7 @@ function addRule() {
     <view v-if="error" class="pt-state">{{ error }}<button class="pt-button" @click="load">重试</button></view>
     <view v-else-if="!torrent" class="pt-state">正在加载种子详情…</view>
     <template v-else>
-      <view class="pt-overview">
+      <view class="pt-overview" :class="{ compact: !movie?.coverUrl || posterMissing }">
         <view class="pt-art">
           <img v-if="movie?.coverUrl && !posterMissing" :src="movie.coverUrl" alt="" referrerpolicy="no-referrer"
             decoding="async" @error="posterMissing = true" />
@@ -133,7 +133,7 @@ function addRule() {
             <span v-if="torrent.source && torrent.source !== '未知'">{{ torrent.source }}</span>
             <span v-if="movie?.year && movie.year !== '未知'">{{ movie.year }}</span>
           </view>
-          <view class="pt-title" @longpress="copyName(mediaName || torrent.name)">{{ mediaName || torrent.name }}</view>
+          <view class="pt-title" :class="{ 'pt-release-title': !mediaName && torrent.name?.length > 34 }" @longpress="copyName(mediaName || torrent.name)">{{ mediaName || torrent.name }}</view>
           <view v-if="mediaName && torrent.name !== mediaName" class="pt-filename" @longpress="copyName(torrent.name)">{{ torrent.name }}</view>
           <view v-if="torrent.smallDescr" class="pt-small">{{ torrent.smallDescr }}</view>
           <view class="pt-facts">
@@ -147,12 +147,17 @@ function addRule() {
         </view>
         <view class="pt-commands">
           <TorrentDownload class="pt-button pt-primary" :api="api" :torrent="torrent"><Download :size="16" />添加下载</TorrentDownload>
-          <button class="pt-button" @click="addRule"><ListPlus :size="17" />创建自动下载规则</button>
+          <button class="pt-button" aria-label="创建自动下载规则" @click="addRule">
+            <ListPlus :size="17" />
+            <span class="pt-full-action">创建自动下载规则</span><span class="pt-mobile-action">自动规则</span>
+          </button>
           <button class="pt-button" :aria-pressed="favorite" @click="toggleFavorite">
             <Star :size="15" :fill="favorite ? 'currentColor' : 'none'" />
             {{ favorite ? '取消收藏' : '收藏' }}
           </button>
-          <button class="pt-button" @click="copyName(torrent.name)"><Copy :size="15" />复制名称</button>
+          <button class="pt-button" aria-label="复制名称" @click="copyName(torrent.name)">
+            <Copy :size="15" />复制名称
+          </button>
         </view>
       </view>
       <view v-for="section in sections" :key="section.title" class="pt-section">
@@ -172,8 +177,8 @@ function addRule() {
               <img v-if="person.coverUrl" :src="person.coverUrl" alt="" referrerpolicy="no-referrer" loading="lazy"
                 @error="$event.target.hidden = true" />
             </view>
-            <view>
-              <view>{{ person.name }}</view>
+            <view class="pt-credit-text">
+              <view class="pt-person-name">{{ person.name }}</view>
               <view class="pt-role">{{ person.character || '演员' }}</view>
             </view>
           </view>
@@ -241,6 +246,7 @@ function addRule() {
 .pt-quality { color: #dce0e8; background: var(--raised); font-size: 12px; padding: 2px 7px; border-radius: 4px; }
 .pt-seeds { color: var(--good); }
 .pt-score { color: #ffd16e; }
+.pt-mobile-action { display: none; }
 .pt-commands { align-self: start; flex-wrap: wrap; gap: 9px; }
 .pt-details .pt-button {
   display: inline-flex;
@@ -291,14 +297,79 @@ function addRule() {
   .pt-facts { gap: 6px 10px; }
   .pt-credits { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
-@media (max-width: 520px) {
-  .pt-overview { grid-template-columns: 86px minmax(0,1fr); column-gap: 14px; }
-  .pt-title { font-size: 18px; }
-  .pt-kicker,.pt-filename,.pt-small,.pt-facts { font-size: 12px; }
-  .pt-section { padding: 16px 0; }
-  .pt-commands { display: grid; grid-template-columns: 1fr 1fr; }
-  .pt-properties { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
-  .pt-field { display: flex; flex-direction: column; gap: 4px; }
+@media (max-width: 700px) {
+  .pt-details { padding-bottom: calc(76px + var(--safe-bottom, 0px)); }
+  .pt-overview {
+    grid-template-columns: clamp(96px, 28vw, 136px) minmax(0,1fr);
+    grid-template-rows: auto auto auto;
+    gap: 9px 15px;
+    padding: 16px 0 20px;
+  }
+  .pt-caption { display: contents; }
+  .pt-art { grid-row: 1 / 4; grid-column: 1; }
+  .pt-kicker { grid-area: 1 / 2; margin: 0; font-size: 12px; gap: 4px 8px; align-self: end; }
+  .pt-title { grid-area: 2 / 2; font-size: clamp(19px,5.4vw,24px); }
+  .pt-facts { grid-area: 3 / 2; align-self: start; margin: 0; gap: 6px 12px; }
+  .pt-release-title,.pt-filename,.pt-small { grid-area: auto / 1 / auto / -1; margin: 0; }
+  .pt-release-title { font-size: 16px; line-height: 1.5; }
+  .pt-release-title,.pt-filename { padding-top: 5px; }
+  .pt-overview.compact { display:block; padding-top:10px; }
+  .compact .pt-art { display:none; }
+  .compact .pt-title { padding-top:8px; overflow-wrap:anywhere; font-size:19px; }
+  .compact .pt-facts,.compact .pt-small { margin-top:12px; }
+  .compact .pt-filename { margin-top:4px; }
+  .pt-overview:not(.compact) .pt-release-title { grid-area:2 / 2; font-size:15px; overflow-wrap:anywhere; }
+  .pt-commands {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 20;
+    display: grid;
+    grid-template-columns: repeat(3,clamp(48px,14vw,72px)) minmax(0,1fr);
+    gap: clamp(4px,1.6vw,12px);
+    padding: 9px var(--gutter) calc(9px + var(--safe-bottom, 0px));
+    background: var(--bg);
+    border-top: 1px solid var(--line);
+  }
+  .pt-details .pt-button { height: 46px; padding: 0 4px; touch-action: manipulation; }
+  .pt-commands .pt-button:not(.pt-primary) {
+    flex-direction: column;
+    gap: 3px;
+    font-size: 11px;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    white-space: nowrap;
+  }
+  .pt-full-action { display: none; }
+  .pt-mobile-action { display: inline; }
+  .pt-button :deep(svg) { width: 20px; height: 20px; }
+  .pt-commands .pt-primary { order: 1; font-size: 15px; border-radius: 12px; }
+  .pt-commands .pt-button:active { opacity: .72; }
+  .pt-section { padding: 18px 0; }
+  .pt-label { margin-bottom: 13px; }
+  .pt-properties { grid-template-columns: repeat(auto-fit,minmax(130px,1fr)); gap: 16px; }
+  .pt-field { display: flex; flex-direction: column; gap: 3px; font-size: 14px; }
   .pt-key { font-size: 12px; }
+  .pt-credits {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    margin-inline: calc(-1 * var(--gutter));
+    padding-inline: var(--gutter);
+    scroll-padding-inline: var(--gutter);
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+  .pt-credits::-webkit-scrollbar { display: none; }
+  .pt-person { flex: 0 0 78px; flex-direction: column; gap: 8px; text-align: center; font-size: 13px; scroll-snap-align: start; }
+  .pt-face { width: 60px; height: 60px; }
+  .pt-credit-text { width: 100%; }
+  .pt-person-name,.pt-role {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
 }
 </style>

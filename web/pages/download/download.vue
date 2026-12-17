@@ -150,16 +150,18 @@ onPullDownRefresh(async () => {
       <h1>下载任务</h1>
       <div class="query">
         <Search :size="15" />
-        <input v-model="search" class="query-text" placeholder="搜索任务" aria-label="搜索任务" />
+        <input v-model="search" class="query-text" placeholder="搜索任务" aria-label="搜索任务" confirm-type="search" />
         <button v-if="search" class="clear" aria-label="清空搜索" @click="search = ''"><X :size="14" /></button>
       </div>
       <button class="refresh" title="刷新" aria-label="刷新" @click="refresh"><RefreshCw :size="16" /></button>
-      <button class="primary" @click="showAdd = true"><Plus :size="17" />新建任务</button>
+      <button class="primary" aria-label="新建任务" @click="showAdd = true">
+        <Plus :size="17" /><span>新建任务</span>
+      </button>
     </header>
     <div class="toolbar">
       <div class="tabs">
         <button v-for="[key, label] in filters" :key="key" :class="{ selected: filter === key }"
-          @click="filter = key">{{ label }}</button>
+          :aria-pressed="filter === key" @click="filter = key">{{ label }}</button>
         <div class="choice more" :class="{ selected: extraFilter }">
           {{ extraFilter?.[1] || '更多' }}<ChevronDown :size="13" />
           <select :value="extraFilter?.[0] || ''" aria-label="更多状态" @change="filter = $event.target.value">
@@ -209,7 +211,7 @@ onPullDownRefresh(async () => {
           <div class="meta">
             <span>{{ formatSize(task.size) }}</span>
             <span v-if="task.category" class="truncate category">{{ task.category }}</span>
-            <span v-if="task.progress < 1 && task.eta > 0 && task.eta < 8640000">剩余 {{ formatETA(task.eta) }}</span>
+            <span v-if="task.progress < 1 && task.eta > 0 && task.eta < 8640000" class="eta truncate">剩余 {{ formatETA(task.eta) }}</span>
             <span v-else class="date" :title="formatTime(task.added_on)">{{ formatTime(task.added_on).slice(0,16) }}</span>
             <span class="ratio">分享率 {{ (task.ratio || 0).toFixed(2) }}</span>
           </div>
@@ -219,12 +221,12 @@ onPullDownRefresh(async () => {
             <TorrentStatus :state="task.state" />
             <span>{{ percentage(task) }}</span>
           </div>
-          <div class="track">
+          <div class="track" role="progressbar" aria-label="下载进度" :aria-valuenow="task.progress * 100">
             <div class="fill" :class="{ complete: task.progress >= 1, paused: /^(stopped|paused)/.test(task.state) }"
               :style="{ width: percentage(task) }"></div>
           </div>
         </div>
-        <div class="speeds">
+        <div class="speeds" :class="{ completed: task.progress >= 1 }">
           <span title="下载速度" :class="{ downloading: task.dlspeed > 0 }"><ArrowDown :size="14" />{{ formatSpeed(task.dlspeed) }}</span>
           <span title="上传速度" :class="{ uploading: task.upspeed > 0 }"><ArrowUp :size="14" />{{ formatSpeed(task.upspeed) }}</span>
         </div>
@@ -305,22 +307,117 @@ button { padding:0; margin:0; border:0; background:transparent; color:inherit; b
   .task{grid-template-columns:minmax(0,1fr) 146px 96px 62px}
   .symbol{display:none}
 }
-@media(max-width:680px){
-  .tasks{padding-top:16px}
-  h1{font-size:20px}
-  .titlebar{flex-wrap:wrap;gap:10px}
-  .primary{padding:0 12px}
-  .query{order:4;width:100%}
-  .tabs button,.tabs .choice{padding:0 7px}
-  .task{grid-template-columns:minmax(0,1fr) 68px;gap:11px;padding:15px 0}
-  .row-actions{grid-area:1/2;justify-self:end}
-  .progress{grid-area:2/1}
-  .speeds{grid-area:2/2;justify-self:end;white-space:nowrap;padding:0;font-size:11px}
-  .speeds span{gap:2px;justify-content:flex-end}
-  .date{display:block}
-  .meta{font-size:11px;margin-top:3px}
-  .meta span+span{padding-left:7px;margin-left:7px}
-  .name{font-size:14px}
-  .track{margin-top:7px}
+@media (max-width: 700px) {
+  .tasks { padding-top: 10px; padding-bottom: 12px; }
+  .titlebar { flex-wrap: wrap; gap: 10px 6px; }
+  h1 { font-size: 27px; font-weight: 700; letter-spacing: -.5px; }
+  .titlebar button { width: 44px; height: 44px; border: 0; }
+  .titlebar button svg { width: 20px; height: 20px; }
+  .refresh { background: none; color: #c4cbd7; }
+  .refresh:active { color: var(--accent); }
+  .primary, .primary:hover {
+    padding: 0;
+    border-radius: 50%;
+    border: 4px solid var(--bg);
+    background: var(--accent);
+  }
+  .primary:active { opacity: .8; }
+  .primary span { display: none; }
+  .titlebar .primary svg { width: 22px; height: 22px; stroke-width: 2.2; }
+  .query { order: 3; width: 100%; height: 42px; border-radius: 12px; padding: 0 0 0 12px; }
+  .query > svg { width: 17px; height: 17px; }
+  .query-text { height: 40px; font-size: 16px; }
+  .query-text :deep(.uni-input-placeholder) { font-size: 15px; }
+  .toolbar { padding: 8px 0 0; gap: 0; }
+  .tabs {
+    margin-inline: calc(-1 * var(--gutter));
+    padding: 0 var(--gutter);
+    width: 100vw;
+    box-sizing: border-box;
+    gap: 20px;
+    justify-content: flex-start;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    font-size: 15px;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs button, .tabs .choice {
+    position: relative;
+    flex: none;
+    box-sizing: border-box;
+    padding: 0;
+    height: 44px;
+    border-radius: 0;
+  }
+  .tabs button:hover, .tabs .choice:hover { background: transparent; color: inherit; }
+  .tabs .selected, .tabs .selected:hover { background: transparent; color: var(--accent); }
+  .tabs .selected::before {
+    content: '';
+    position: absolute;
+    bottom: 2px;
+    height: 3px;
+    width: 20px;
+    left: calc(50% - 10px);
+    background: var(--accent);
+    border-radius: 2px;
+  }
+  .choice select { font-size: 16px; }
+  .choice .truncate { max-width: min(32vw, 150px); }
+  .tools { gap: 10px; font-size: 13px; }
+  .tools .choice { height: 44px; }
+  .sort-by { gap: 0; }
+  .sort-by button { padding: 0; width: 44px; height: 44px; }
+  .sort-by button:active { color: var(--accent); }
+  .task {
+    grid-template-columns: 36px auto minmax(0, 1fr) 44px;
+    grid-template-areas: 'icon title title actions' 'track track track track' 'status status speeds speeds';
+    column-gap: 10px;
+    row-gap: 8px;
+    padding: 16px 0 14px;
+  }
+  .task:hover { background: none; }
+  .task:hover .name { color: var(--ink); }
+  .task:active { background: #ffffff05; }
+  .symbol { display: grid; grid-area: icon; width: 36px; height: 36px; align-self: start; margin-top: 3px; }
+  .identity { grid-area: title; min-width: 0; }
+  .name {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: 15px;
+    line-height: 21px;
+    font-weight: 550;
+  }
+  .meta { margin-top: 4px; gap: 0; line-height: 17px; }
+  .meta span:first-child { flex: none; }
+  .meta span + span { padding-left: 7px; margin-left: 7px; line-height: 14px; }
+  .meta .category { max-width: 33%; }
+  .row-actions { grid-area: actions; }
+  .progress { display: contents; }
+  .track { grid-area: track; height: 5px; margin: 4px 0 0; }
+  .state { grid-area: status; justify-content: flex-start; gap: 8px; white-space: nowrap; }
+  .speeds {
+    grid-area: speeds;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 0;
+    white-space: nowrap;
+    font-size: 12px;
+  }
+  .speeds span { gap: 3px; }
+  .speeds span:not(.downloading, .uploading) { display: none; }
+  .feedback { min-height: min(40dvh, 240px); text-align: center; }
+  .retry, .load-more { min-height: 44px; }
+}
+@media (max-width: 375px) {
+  .tabs { gap: 17px; }
+  .task { column-gap: 8px; }
+  .speeds:not(.completed) span:last-child, .speeds.completed span:first-child { display: none; }
+  .meta .eta { display: none; }
+  .meta .category { max-width: 52%; }
 }
 </style>

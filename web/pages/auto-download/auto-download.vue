@@ -66,11 +66,11 @@ function manageFeeds() {
 
 <template>
   <view class="subscriptions">
-    <view class="sub-toolbar">
+    <view class="sub-toolbar list-toolbar">
       <text class="sub-heading">自动下载</text>
       <text v-if="rules.length && !error" class="sub-count">已启用 {{ enabledCount }} / {{ rules.length }}</text>
       <view class="sub-actions">
-        <button class="sub-btn source" aria-label="RSS 订阅" @click="manageFeeds"><Rss :size="15" /><text>RSS 订阅</text></button>
+        <button class="sub-btn source" aria-label="RSS 订阅" @click="manageFeeds"><Rss :size="15" /><text class="source-caption">RSS 订阅</text></button>
         <button class="sub-btn primary" @click="editRule()"><Plus :size="16" /> 新建规则</button>
       </view>
     </view>
@@ -84,7 +84,7 @@ function manageFeeds() {
       <text class="sub-state-title">暂无自动下载规则</text>
       <text>设置匹配条件，让 qBittorrent 自动下载订阅内容。</text>
     </view>
-    <view v-else class="sub-collection">
+    <view v-else class="sub-collection sub-groups">
       <view class="sub-row labels">
         <text>规则名称</text>
         <text>状态</text>
@@ -92,7 +92,7 @@ function manageFeeds() {
         <text class="category">分类与路径</text>
         <text class="sub-row-actions">操作</text>
       </view>
-      <view v-for="rule in rules" :key="rule.name" class="sub-row">
+      <view v-for="rule in rules" :key="rule.name" class="sub-group sub-row">
         <button class="rule-name" @click="editRule(rule.name)">
           <view class="rule-symbol"><Workflow :size="18" /></view>
           <view class="sub-elide">
@@ -110,9 +110,9 @@ function manageFeeds() {
           <view v-if="rule.path" class="sub-muted sub-elide" :title="rule.path">{{ rule.path }}</view>
         </view>
         <view class="sub-row-actions">
-          <button class="sub-icon" title="预览匹配" aria-label="预览匹配" @click="preview = rule.name"><Eye :size="17" /></button>
-          <button class="sub-icon" title="编辑规则" aria-label="编辑规则" @click="editRule(rule.name)"><Pencil :size="16" /></button>
-          <button class="sub-icon remove" title="删除规则" aria-label="删除规则" @click="deleteRule(rule.name)"><Trash2 :size="16" /></button>
+          <button class="sub-icon" title="预览匹配" aria-label="预览匹配" @click="preview = rule.name"><Eye :size="17" /><text class="sub-action-label">预览</text></button>
+          <button class="sub-icon" title="编辑规则" aria-label="编辑规则" @click="editRule(rule.name)"><Pencil :size="16" /><text class="sub-action-label">编辑</text></button>
+          <button class="sub-icon remove" title="删除规则" aria-label="删除规则" @click="deleteRule(rule.name)"><Trash2 :size="16" /><text class="sub-action-label">删除</text></button>
         </view>
       </view>
     </view>
@@ -168,16 +168,28 @@ function manageFeeds() {
   .sub-row { grid-template-columns: minmax(0, 1.15fr) 70px minmax(0, 1fr) 104px; }
   .category { display: none; }
 }
-@media (max-width: 610px) {
-  .sub-row { grid-template-columns: minmax(0, 1fr) 68px 92px; }
-  .conditions { display: none; }
+@media (max-width: 700px) {
+  .rule-name { min-height: 44px; touch-action: manipulation; }
+  .rule-name .sub-muted { font-size: 13px; margin-top: 5px; }
+  .rule-symbol { height: 38px; width: 38px; border-radius: 12px; }
+  .status { align-self: start; margin-top: 1px; }
+  .conditions, .category {
+    grid-column: 1 / -1;
+    display: block;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .conditions .sub-elide { white-space: normal; overflow-wrap: anywhere; }
+  .conditions .sub-elide + .sub-elide { margin-top: 3px; }
+  .category { display: flex; gap: 8px; align-items: baseline; }
+  .category .sub-muted { margin: 0; flex: 1; }
 }
 @media (max-width: 490px) {
-  .rule-symbol, .source text, .source uni-text { display: none; }
+  .source-caption { display: none; }
+  .source { padding: 0; }
 }
-@media (max-width: 380px) {
-  .sub-row { grid-template-columns: minmax(0, 1fr) 60px; }
-  .sub-row-actions { grid-column: 1 / -1; justify-content: space-between; }
-  .labels .sub-row-actions { display: none; }
+@media (max-width: 359px) {
+  .rule-symbol { display: none; }
 }
 </style>

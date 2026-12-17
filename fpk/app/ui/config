@@ -11,6 +11,17 @@
       "allUsers": false,
       "control": {
         "accessPerm": "readonly"
+      },
+      "feature": {
+        "app": {
+          "navigationStyle": "custom",
+          "navigationBarTextStyle": "white",
+          "navigationBarBackgroundColor": "111317",
+          "statusBarStyle": "default",
+          "backgroundColor": "111317",
+          "pageOrientation": "auto",
+          "desktopMode": false
+        }
       }
     }
   }

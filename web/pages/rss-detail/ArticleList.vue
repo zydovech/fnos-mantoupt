@@ -86,9 +86,53 @@ const emit = defineEmits(['download'])
 .sub-btn::after { border: none; }
 .sub-btn:hover { background: var(--accent); color: #24140b; }
 .sub-btn[disabled] { opacity: .5; pointer-events: none; }
-@media (max-width: 600px) {
-  .article-row { padding: 14px; gap: 9px; }
+@media (max-width: 700px) {
+  .article-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding: 14px;
+    gap: 10px 8px;
+  }
+  .article-data { display: contents; }
   .article-icon { display: none; }
-  .article-meta { gap: 4px 12px; }
+  .article-title {
+    grid-column: 1 / -1;
+    font-size: 15px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    line-height: 1.5;
+  }
+  .article-meta {
+    grid-column: 1;
+    margin: 0;
+    gap: 6px 12px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .article-meta > * { min-width: 0; }
+  .article-meta :deep(svg) { flex: none; }
+  .article-notes {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    margin: -6px 0 -8px;
+    overflow-wrap: anywhere;
+    font-size: 14px;
+    line-height: 1.65;
+  }
+  .article-notes summary { min-height: 44px; line-height: 44px; width: 100%; touch-action: manipulation; }
+  .article-notes[open] summary { margin: 0; }
+  .article-notes[open] { margin-bottom: 0; }
+  .sub-btn, .no-link { grid-column: 2; grid-row: 2; }
+  .sub-btn {
+    height: 44px;
+    min-width: 76px;
+    justify-content: center;
+    font-size: 14px;
+    border-radius: 12px;
+    touch-action: manipulation;
+  }
+  .sub-btn :deep(svg) { width: 17px; height: 17px; }
+  .sub-btn:active { background: var(--accent); color: #24140b; }
 }
 </style>

@@ -45,4 +45,16 @@ onMounted(async () => {
 .sub-modal-foot { display: flex; align-items: center; padding-top: 16px; border-top: 1px solid var(--line); }
 .sub-modal-foot .sub-btn { margin-left: auto; }
 .preview .sub-state { min-height: 210px; padding: 12px 18px; }
+@media (max-width: 700px) {
+  .sub-modal-head .sub-elide {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    font-size: 16px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .preview .sub-modal-foot { padding-top: 12px; }
+  .preview .sub-state { min-height: 170px; }
+}
 </style>

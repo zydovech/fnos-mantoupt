@@ -97,4 +97,10 @@ async function downloadArticle(article) {
 @import '../rss-management/subscriptions.scss';
 .sub-row { display: flex; justify-content: space-between; }
 .order { display: flex; align-items: center; gap: 6px; }
+@media (max-width: 700px) {
+  .sub-toolbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; }
+  .sub-heading { font-size: 19px; }
+  .sub-count { display: block; padding: 0; margin: 0; border: none; }
+  .sub-actions { grid-column: 2; grid-row: 1 / 3; }
+}
 </style>

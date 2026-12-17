@@ -23,9 +23,9 @@ const info = computed(() => {
     ['连接总数', item.num_connections ?? item.num_seeds + item.num_leechs],
     ['可用性', item.availability >= 0 ? item.availability.toFixed(2) : '未知'],
     ['分享率', (item.ratio || 0).toFixed(2)], ['优先级', item.priority > 0 ? item.priority : '普通'],
-    ['添加时间', formatTime(item.added_on)],
-    ['完成时间', item.completion_on > 0 ? formatTime(item.completion_on) : '未完成'],
-    ['最后活动', formatTime(item.last_activity)], ['活跃时间', duration(item.time_active)]
+    ['添加时间', formatTime(item.added_on), true],
+    ['完成时间', item.completion_on > 0 ? formatTime(item.completion_on) : '未完成', true],
+    ['最后活动', formatTime(item.last_activity), true], ['活跃时间', duration(item.time_active), true]
   ]
 })
 const paths = computed(() => task.value ? [
@@ -127,7 +127,7 @@ onUnload(() => clearInterval(timer))
       <section class="group">
         <h2><Activity :size="16" />任务信息</h2>
         <dl class="fields">
-          <div v-for="[label, value] in info" :key="label">
+          <div v-for="[label, value, full] in info" :key="label" :class="{ full }">
             <dt class="key">{{ label }}</dt>
             <dd class="value">{{ value }}</dd>
           </div>
@@ -236,5 +236,65 @@ dl, dd { margin: 0; }
   .fields .key { font-size: 12px; margin-bottom: 3px; }
   .path { margin-top: 9px; align-items: flex-start; }
   .eta { margin-left: 0; }
+}
+@media (max-width: 700px) {
+  .download-details {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: calc(18px + var(--safe-bottom, 0px));
+    font-size: 14px;
+  }
+  header { display: contents; }
+  .title {
+    order: -2;
+    align-items: flex-start;
+    margin: 9px 0 16px;
+  }
+  .title h1 { font-size: 19px; line-height: 1.4; }
+  .download-details .copy {
+    margin-right: -9px;
+    margin-block: -8px;
+    width: 44px;
+    height: 44px;
+  }
+  .copy svg { width: 17px; height: 17px; }
+  .activity { order: -1; padding: 16px; gap: 15px; border-radius: 15px; }
+  .progress { display: flex; flex-direction: column; gap: 8px; }
+  .summary { display: grid; grid-template-columns: 1fr auto; gap: 10px 6px; }
+  .summary strong { justify-self: end; font-size: 17px; }
+  .summary .size, .summary .eta { font-size: 12px; }
+  .summary .eta { margin-left: auto; text-align: right; }
+  .track { height: 6px; margin: 0; }
+  .rates { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .rates > div { min-width: 0; }
+  .rates > div + div { border-left: 1px solid #ffffff17; padding-left: 15px; }
+  .rates strong { font-size: 16px; }
+  .controls { gap: 10px; }
+  header > .controls { margin: 12px 0 6px; }
+  .controls > button { min-width: 44px; height: 44px; border-radius: 12px; }
+  .controls > button svg { width: 18px; height: 18px; }
+  .group { padding: 18px 0; }
+  h2 { margin-bottom: 16px; font-size: 17px; }
+  .fields { gap: 15px 18px; }
+  .fields > div { display: block; }
+  .fields .key { font-size: 13px; margin-bottom: 3px; }
+  .fields .full { grid-column: 1 / -1; display: flex; justify-content: space-between; min-height: 22px; }
+  .fields .full .key { margin: 0; }
+  .path {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) auto;
+    gap: 4px 8px;
+    margin-top: 17px;
+    align-items: center;
+  }
+  .path .key { font-size: 13px; }
+  .path .value { grid-column: 1; font-size: 14px; }
+  .path .copy { grid-area: 1 / 2 / 3 / 3; }
+}
+@media (max-width: 350px) {
+  .activity { padding: 13px; }
+  .summary .size { grid-column: 1 / -1; }
+  .summary .eta { grid-column: 1 / -1; margin: 0; text-align: left; }
+  .rates strong { font-size: 14px; }
 }
 </style>

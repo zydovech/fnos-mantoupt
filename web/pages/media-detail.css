@@ -184,20 +184,89 @@
 .media-view :is(.video-element, .trailer) { width: 100%; display: block; height: auto; aspect-ratio: 16/9; max-height: calc(100dvh - 174px); border: 0; background: #101217; border-radius: 8px; }
 .media-view .native-player { padding-top: 16px; }
 .media-view .native-player .video-info { font-size: 16px; font-weight: 600; }
-@media(max-width: 600px) {
-   .media-view .movie-info { max-width: none; }
-  .media-view .movie-backdrop { opacity: .42; }
-  .media-view .movie-original { font-size: 12px; }
-  .media-view .movie-header .movie-title { font-size: 21px; }
-  .media-view :is(.movie-info, .season-info, .person-info) { gap: 6px; }
-  .media-view :is(.cast-list,.works-list,.recommendations-list,.photos-list) { gap: 10px; }
-  .media-view :is(.recommendation-item, .work-item, .photo-item) { width: 102px; }
-  .media-view .cast-item { width: 80px; }
-  .media-view .actor-photo { width: 55px; height: 55px; }
-  .media-view :is(.movie-header, .season-info-card, .person-info-card) { gap: 14px; }
-  .media-view :is(.movie-poster-container, .season-poster-container, .person-photo-container) { width: 90px; }
-  .media-view .episode-still-large { width: 100%; float: none; }
-  .media-view .episode-still-container { width: 115px; }
-  .media-view .items-grid { grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 16px 10px; }
+@media (max-width: 700px) {
+  .media-view {
+    --poster-width: clamp(98px, 28vw, 136px);
+    --backdrop-height: clamp(186px, 59vw, 320px);
+    padding-bottom: calc(24px + var(--safe-bottom, 0px));
+  }
+  .media-view :is(.movie-header, .season-info-card, .person-info-card) { gap: 15px; padding-block: 16px 20px; }
+  .media-view .movie-header:has(.movie-backdrop:not([hidden])) { padding-top: calc(var(--backdrop-height) * .46); align-items: flex-start; }
+  .media-view .movie-backdrop {
+    inset: 0 0 auto;
+    width: 100%;
+    height: var(--backdrop-height);
+    opacity: .95;
+    -webkit-mask-image: linear-gradient(#000 18%, #0006 58%, transparent 100%);
+    mask-image: linear-gradient(#000 18%, #0006 58%, transparent 100%);
+  }
+  .media-view .movie-header::after { background: none; }
+  .media-view :is(.movie-poster-container, .season-poster-container, .person-photo-container) { width: var(--poster-width); }
+  .media-view .movie-poster { box-shadow: 0 4px 16px #0004; outline: 1px solid #ffffff17; outline-offset: -1px; }
+  .media-view :is(.movie-info, .person-info, .season-info) { max-width: none; gap: 6px; }
+  .media-view :is(.movie-title, .person-name, .season-info-card .season-name, .episode-info-card .episode-title, .list-title) {
+    font-size: clamp(21px, 5.8vw, 25px);
+    font-weight: 650;
+    overflow-wrap: anywhere;
+  }
+  .media-view :is(.date-info, .item-stats, .person-meta, .list-meta, .episode-meta, .episode-details, .season-meta, .list-stats, .episode-stats) {
+    gap: 3px 10px;
+    font-size: 13px;
+  }
+  .media-view :is(.movie-original, .movie-runtime) { font-size: 13px; line-height: 1.35; }
+  .media-view .item-genres { margin-block: 2px; }
+  .media-view .person-details { gap: 6px; font-size: 13px; }
+  .media-view .detail-item { grid-template-columns: 52px minmax(0, 1fr); }
+  .media-view .season-info-card:has(.season-poster-container) {
+    display: grid;
+    grid-template-columns: var(--poster-width) minmax(0,1fr);
+    row-gap: 4px;
+  }
+  .media-view .season-info-card .season-poster-container { grid-row: 1 / 6; }
+  .media-view .season-poster-container + .season-info { display: contents; }
+  .media-view .season-info-card .season-overview { grid-column: 1 / -1; margin-top: 10px; }
+  .media-view :is(.section, .episodes-section, .items-section) { padding-block: 17px 19px; }
+  .media-view .section-title { margin-bottom: 12px; font-size: 17px; }
+  .media-view :is(.retry-btn, .copy-link-btn) { height: 42px; line-height: 40px; padding-inline: 16px; font-size: 14px; }
+  .media-view uni-scroll-view {
+    width: calc(100% + 2 * var(--gutter));
+    margin-inline: calc(-1 * var(--gutter));
+  }
+  .media-view .uni-scroll-view {
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: var(--gutter);
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+  .media-view .uni-scroll-view::-webkit-scrollbar { display: none; }
+  .media-view :is(.cast-list, .works-list, .recommendations-list, .photos-list, .videos-list, .images-list) {
+    padding: 0 var(--gutter);
+    gap: 12px;
+  }
+  .media-view :is(.cast-item, .recommendation-item, .work-item, .photo-item, .image-item, .video-item) {
+    flex: none;
+    scroll-snap-align: start;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .media-view :is(.cast-item, .recommendation-item, .work-item, .photo-item, .item-card, .video-item):active { opacity: .75; }
+  .media-view :is(.recommendation-item, .work-item, .photo-item) { width: var(--poster-width); }
+  .media-view :is(.image-item, .video-item) { width: clamp(192px, 61vw, 265px); }
+  .media-view .cast-item { width: 78px; }
+  .media-view .actor-photo { width: 60px; height: 60px; }
+  .media-view :is(.actor-name, .recommendation-title, .item-title, .work-title, .video-title) {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    white-space: normal;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .media-view .episode-content { padding-top: 12px; }
+  .media-view .episode-still-large { width: 100%; float: none; margin: 0 0 16px; }
+  .media-view .episode-still-container { width: clamp(104px, 32vw, 164px); }
+  .media-view .episodes-list .episode-card { gap: 12px; }
+  .media-view .episodes-list .episode-info { gap: 4px; }
+  .media-view :is(.episodes-list .episode-overview, .seasons-list .season-overview) { font-size: 13px; line-height: 1.55; }
   .media-view .episode-number-badge { display: none; }
+  .media-view .items-grid { grid-template-columns: repeat(auto-fill,minmax(min(108px,30%),1fr)); gap: 16px 10px; }
 }

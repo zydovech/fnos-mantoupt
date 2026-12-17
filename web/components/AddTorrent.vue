@@ -15,7 +15,7 @@ const busy = shallowRef(false)
 const error = shallowRef('')
 
 function focusUrl() {
-  dialog.value?.querySelector('textarea')?.focus()
+  dialog.value?.querySelector('textarea')?.focus({ preventScroll: true })
 }
 
 onMounted(() => {
@@ -54,7 +54,7 @@ async function submit() {
 </script>
 
 <template>
-  <dialog ref="dialog" class="new-torrent" aria-label="新建任务" :aria-busy="busy"
+  <dialog ref="dialog" class="new-torrent" aria-label="新建任务" aria-modal="true" :aria-busy="busy"
     @cancel.prevent="cancel" @click.self="cancel" @keydown="onKey">
     <section>
       <header>
@@ -64,16 +64,18 @@ async function submit() {
           @keydown.enter.prevent="cancel" @keydown.space.prevent="cancel" @click="cancel"><X :size="18" /></button>
       </header>
       <div class="field-label">下载链接</div>
-      <textarea v-model="url" class="url" aria-label="下载链接" :maxlength="-1" :disabled="busy"
+      <textarea v-model="url" class="url" aria-label="下载链接" :adjust-position="false" :maxlength="-1" :disabled="busy"
         placeholder="粘贴磁力链接或 HTTP(S) 种子地址" @input="error = ''" />
       <div v-if="error" class="form-error" role="alert"><CircleAlert :size="15" />{{ error }}</div>
-      <div class="field-label">任务分类</div>
-      <div class="category-field">
-        <select v-model="category" aria-label="任务分类" :disabled="busy">
-          <option value="">无分类</option>
-          <option v-for="item in categories" :key="item" :value="item">{{ item }}</option>
-        </select>
-        <ChevronDown :size="15" />
+      <div class="category-row">
+        <div class="field-label">任务分类</div>
+        <div class="category-field">
+          <select v-model="category" aria-label="任务分类" :disabled="busy">
+            <option value="">无分类</option>
+            <option v-for="item in categories" :key="item" :value="item">{{ item }}</option>
+          </select>
+          <ChevronDown :size="15" />
+        </div>
       </div>
       <footer>
         <button class="cancel" tabindex="0" :disabled="busy" @click="cancel"
@@ -156,4 +158,67 @@ select { height: 38px; padding: 0 32px 0 12px; appearance: none; cursor: pointer
 select:focus, .url:focus-within { outline: 0; border-color: var(--accent); }
 .form-error { color: #ff8886; font-size: 13px; margin-top: 9px; gap: 6px; }
 .form-error svg { flex: none; }
+@media (max-width: 700px) {
+  .new-torrent {
+    --height: var(--viewport-height, 100dvh);
+    --available:calc(var(--height) - var(--safe-top) - var(--safe-bottom));
+    --keyboard: max(0px, calc(100% - var(--viewport-top, 0px) - var(--height)));
+    inset: auto 0 var(--keyboard);
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    max-height: calc(var(--height) - var(--safe-top, 0px) - 6px);
+    border: none;
+    border-radius: 21px 21px 0 0;
+    font-size: 15px;
+  }
+  .new-torrent::backdrop { touch-action: none; }
+  section { padding: 0 var(--gutter); }
+  header {
+    height: clamp(46px, calc(var(--height) * .14), 62px);
+    gap: 8px;
+  }
+  header h2 { font-size: 18px; }
+  .new-torrent .close { width: 44px; height: 44px; margin-right: -9px; }
+  .close svg { width: 20px; height: 20px; }
+  .field-label { font-size: 14px; margin: 0 0 8px; }
+  section > .field-label { display:none; }
+  .url {
+    height: clamp(46px, calc(var(--available) - 195px), 108px);
+    font-size: 16px;
+    line-height: 1.45;
+    border-radius: 11px;
+  }
+  .url :deep(textarea) { font-size: 16px; }
+  .url :deep(.uni-textarea-placeholder) { font-size: 14px; }
+  .category-row {
+    margin-top: clamp(2px, calc(var(--available) - 260px), 10px);
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .category-row .field-label { flex: none; margin: 0; }
+  .category-field { min-width: 0; flex: 1; }
+  select {
+    height: 44px;
+    padding-right: 25px;
+    font-size: 16px;
+    text-align: right;
+    text-align-last: right;
+    background: transparent;
+    color: var(--muted);
+    border: none;
+    text-overflow: ellipsis;
+  }
+  .category-field svg { right: 1px; top: 14px; }
+  footer {
+    position: sticky;
+    bottom: 0;
+    background: var(--surface);
+    margin: 0;
+    padding: 12px 0 max(14px, var(--safe-bottom, 0px));
+  }
+  .new-torrent footer button { flex: 1; height: 46px; border-radius: 13px; font-weight: 600; }
+  .new-torrent footer .submit { flex: 1.6; }
+}
 </style>

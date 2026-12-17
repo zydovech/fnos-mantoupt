@@ -153,7 +153,7 @@ async function saveRule() {
         <view class="field full">
           <text class="label required">规则名称</text>
           <view class="name-line">
-            <input v-model="form.name" class="sub-field" placeholder="输入规则名称" :disabled="saving" :maxlength="-1" />
+            <input v-model="form.name" aria-label="规则名称" class="sub-field" placeholder="输入规则名称" :disabled="saving" :maxlength="-1" />
             <button class="toggle" role="switch" :aria-checked="form.enabled" :disabled="saving" @click="form.enabled = !form.enabled">
               <view class="track" :class="{ active: form.enabled }"></view>启用规则
             </button>
@@ -167,12 +167,12 @@ async function saveRule() {
               正则表达式
             </button>
           </view>
-          <input v-model="form.mustContain" class="sub-field" :disabled="saving" :maxlength="-1"
+          <input v-model="form.mustContain" aria-label="包含关键词" class="sub-field" :disabled="saving" :maxlength="-1"
             :placeholder="form.useRegex ? '输入匹配表达式' : '多个关键词用空格分隔'" />
         </view>
         <view class="field">
           <text class="label">排除关键词</text>
-          <input v-model="form.mustNotContain" class="sub-field" :disabled="saving" :maxlength="-1"
+          <input v-model="form.mustNotContain" aria-label="排除关键词" class="sub-field" :disabled="saving" :maxlength="-1"
             :placeholder="form.useRegex ? '输入排除表达式' : '多个关键词用空格分隔'" />
         </view>
       </view>
@@ -190,15 +190,15 @@ async function saveRule() {
         </view>
         <view class="field">
           <text class="label">标签</text>
-          <input v-model="form.tags" class="sub-field" :disabled="saving" :maxlength="-1" placeholder="多个标签用英文逗号分隔" />
+          <input v-model="form.tags" aria-label="标签" class="sub-field" :disabled="saving" :maxlength="-1" placeholder="多个标签用英文逗号分隔" />
         </view>
         <view class="field full">
           <button class="toggle" role="checkbox" :aria-checked="form.customPath" :disabled="saving" @click="form.customPath = !form.customPath">
             <view class="tick" :class="{ active: form.customPath }"><Check v-if="form.customPath" :size="12" :stroke-width="3" /></view>
             自定义保存目录
           </button>
-          <view v-if="form.customPath" class="name-line">
-            <input v-model="form.path" class="sub-field" :disabled="saving" :maxlength="-1" placeholder="输入 qBittorrent 可访问的保存路径" />
+          <view v-if="form.customPath" class="name-line path-line">
+            <input v-model="form.path" aria-label="自定义保存目录" class="sub-field" :disabled="saving" :maxlength="-1" placeholder="输入 qBittorrent 可访问的保存路径" />
             <select v-if="paths.length" class="sub-field paths" aria-label="选择分类路径" :disabled="saving"
               :value="paths.includes(form.path) ? form.path : ''" @change="form.path = $event.target.value">
               <option value="">手动输入</option>
@@ -329,7 +329,48 @@ async function saveRule() {
   .editor { grid-template-columns: minmax(0, 1fr); }
   .sources { grid-row: auto; grid-column: 1; margin-top: 14px; }
 }
-@media (max-width: 580px) {
-  .field-group { grid-template-columns: minmax(0, 1fr); padding: 16px; }
+@media (max-width: 700px) {
+  .sub-toolbar {
+    position: sticky;
+    z-index: 2;
+    top: calc(var(--safe-top, 0px) + 44px);
+    background: var(--bg);
+    padding-block: 10px 14px;
+  }
+  .sub-heading { font-size: 20px; }
+  .sub-field { scroll-margin-top: calc(var(--safe-top, 0px) + 122px); }
+  .editor { gap: 14px; }
+  .field-group {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px;
+    border-radius: 16px;
+    gap: 16px;
+  }
+  .sources { margin: 0; }
+  .target { border-top: 1px solid var(--line); }
+  .section-heading { font-size: 16px; }
+  .section-heading :deep(svg) { width: 19px; height: 19px; }
+  .name-line { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .path-line { gap: 10px; }
+  .paths { width: 100%; }
+  .name-line .toggle { width: 100%; flex-direction: row-reverse; justify-content: space-between; }
+  .select-arrow { top: 14px; }
+  .toggle {
+    min-height: 44px;
+    padding: 0;
+    font-size: 14px;
+    color: var(--ink);
+    touch-action: manipulation;
+    white-space: normal;
+  }
+  .keyword-line { gap: 8px; }
+  .keyword-line .toggle { color: var(--muted); margin-block: -10px; }
+  .track { width: 43px; height: 26px; padding: 3px; border-radius: 13px; }
+  .track::after { height: 20px; width: 20px; }
+  .tick { width: 19px; height: 19px; border-radius: 6px; }
+  .feed-choices { padding-top: 6px; }
+  .feed-choice { min-height: 48px; padding-block: 10px; gap: 12px; }
+  .feed-choice .sub-elide { white-space: normal; overflow-wrap: anywhere; }
+  .no-feeds .sub-btn { width: 100%; }
 }
 </style>

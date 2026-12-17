@@ -87,4 +87,25 @@ async function change(action) {
 .task-actions .remove:hover { color: #ff8886; background: #ff88861a; }
 .operation:focus-visible { outline: 2px solid var(--accent); outline-offset: -1px; }
 .operation[disabled] { opacity: .48; cursor: default; }
+@media (max-width: 700px) {
+  .operation { font-size: 15px; height: 44px; border-radius: 12px; touch-action: manipulation; }
+  .operation svg { width: 17px; height: 17px; }
+  .compact .remove { display: none; }
+  .compact .operation {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 50%;
+    color: #e7ebf1;
+    background: var(--raised);
+    border: 5px solid var(--bg);
+    box-sizing: border-box;
+  }
+  .compact .operation.resume { color: var(--accent); background: #ff91591c; }
+  .compact .operation:active { color: var(--accent); background: #ff915935; }
+  .task-actions:not(.compact) { flex: 1; gap: 10px; }
+  .task-actions:not(.compact) .operation { flex: 1; color: #24140b; background: var(--accent); font-weight: 600; }
+  .task-actions:not(.compact) .remove { color: #ff9393; background: var(--surface); font-weight: 500; }
+  .task-actions:not(.compact) .operation:active { opacity: .75; }
+}
 </style>

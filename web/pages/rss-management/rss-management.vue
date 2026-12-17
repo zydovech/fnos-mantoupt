@@ -109,7 +109,7 @@ async function updateFeed(feed, remove = false) {
 
 <template>
   <view class="subscriptions">
-    <view class="sub-toolbar">
+    <view class="sub-toolbar list-toolbar">
       <text class="sub-heading">RSS 订阅</text>
       <text v-if="feeds.length && !error" class="sub-count">{{ feeds.length }} 个订阅源</text>
       <view class="sub-actions">
@@ -132,14 +132,14 @@ async function updateFeed(feed, remove = false) {
       <text>添加 RSS 地址，追踪更新并下载新资源。</text>
       <button class="sub-btn" :disabled="loading || saving" @click="editFeed()">添加第一个订阅</button>
     </view>
-    <view v-else class="sub-collection">
+    <view v-else class="sub-collection sub-groups">
       <view class="sub-row labels">
         <text>订阅源</text>
         <text class="latest">最近更新</text>
         <text>文章数</text>
         <text class="sub-row-actions">操作</text>
       </view>
-      <view v-for="feed in feeds" :key="feed.path">
+      <view v-for="feed in feeds" :key="feed.path" class="sub-group">
         <view class="sub-row">
           <button class="feed-name" :aria-expanded="feed.expanded" :title="feed.name" @click="feed.expanded = !feed.expanded">
             <ChevronRight :size="15" class="chevron" :class="{ open: feed.expanded }" />
@@ -150,12 +150,12 @@ async function updateFeed(feed, remove = false) {
             </view>
           </button>
           <text class="latest sub-muted">{{ feed.articles.length ? formatDate(feed.articles[0].date) : '暂无更新' }}</text>
-          <text class="feed-count">{{ feed.articles.length }}</text>
+          <text class="feed-count">{{ feed.articles.length }}<text class="sub-action-label"> 篇</text></text>
           <view class="sub-row-actions">
-            <button class="sub-icon" title="查看详情" aria-label="查看详情" @click="openFeed(feed)"><ExternalLink :size="16" /></button>
-            <button class="sub-icon" title="刷新订阅" aria-label="刷新订阅" :disabled="!!busyPath || loading" @click="updateFeed(feed)"><RefreshCw :size="16" /></button>
-            <button class="sub-icon" title="编辑订阅" aria-label="编辑订阅" :disabled="!!busyPath || loading" @click="editFeed(feed)"><Pencil :size="16" /></button>
-            <button class="sub-icon remove" title="删除订阅" aria-label="删除订阅" :disabled="!!busyPath || loading" @click="updateFeed(feed, true)"><Trash2 :size="16" /></button>
+            <button class="sub-icon" title="查看详情" aria-label="查看详情" @click="openFeed(feed)"><ExternalLink :size="16" /><text class="sub-action-label">详情</text></button>
+            <button class="sub-icon" title="刷新订阅" aria-label="刷新订阅" :disabled="!!busyPath || loading" @click="updateFeed(feed)"><RefreshCw :size="16" /><text class="sub-action-label">刷新</text></button>
+            <button class="sub-icon" title="编辑订阅" aria-label="编辑订阅" :disabled="!!busyPath || loading" @click="editFeed(feed)"><Pencil :size="16" /><text class="sub-action-label">编辑</text></button>
+            <button class="sub-icon remove" title="删除订阅" aria-label="删除订阅" :disabled="!!busyPath || loading" @click="updateFeed(feed, true)"><Trash2 :size="16" /><text class="sub-action-label">删除</text></button>
           </view>
         </view>
         <view v-if="feed.expanded" class="recent">
@@ -170,16 +170,16 @@ async function updateFeed(feed, remove = false) {
       </view>
     </view>
     <view v-if="form" class="sub-mask" @click.self="closeEditor" @keydown.esc="closeEditor">
-      <view class="sub-modal" role="dialog" aria-modal="true">
+      <view class="sub-modal" role="dialog" aria-modal="true" :aria-label="form.original ? '编辑订阅' : '添加订阅'">
         <view class="sub-modal-head">
           <text>{{ form.original ? '编辑订阅' : '添加订阅' }}</text>
           <button class="sub-icon" aria-label="关闭" :disabled="saving" @click="closeEditor"><X :size="18" /></button>
         </view>
         <view class="sub-modal-content">
           <text>订阅名称</text>
-          <input v-model="form.name" class="sub-field" :focus="true" :disabled="saving" placeholder="输入订阅名称" />
+          <input v-model="form.name" class="sub-field" aria-label="订阅名称" :focus="true" :disabled="saving" placeholder="输入订阅名称" />
           <text>RSS 地址</text>
-          <input v-model="form.url" class="sub-field" :maxlength="-1" :disabled="saving"
+          <input v-model="form.url" class="sub-field" aria-label="RSS 地址" :maxlength="-1" :disabled="saving"
             placeholder="粘贴 RSS 订阅地址" @confirm="saveFeed" />
           <text v-if="formError" class="sub-error">{{ formError }}</text>
         </view>
@@ -249,14 +249,35 @@ async function updateFeed(feed, remove = false) {
   .latest { display: none; }
   .recent { padding: 8px 14px; }
 }
-@media (max-width: 520px) {
-  .rss-icon { display: none; }
-  .feed-name { gap: 3px; }
+@media (max-width: 700px) {
+  .feed-name {
+    min-height: 44px;
+    gap: 10px;
+    justify-content: flex-start;
+    touch-action: manipulation;
+  }
+  .chevron { order: 1; margin-left: auto; }
   .feed-label { padding: 0; }
+  .feed-note { font-size: 13px; line-height: 18px; margin-top: 5px; }
+  .feed-count { color: var(--muted); font-size: 13px; white-space: nowrap; }
+  .rss-icon { width: 38px; height: 38px; border-radius: 12px; }
+  .recent { padding: 4px 14px; }
+  .recent-row { gap: 12px; align-items: baseline; padding: 10px 0; }
+  .recent-row + .recent-row { border-top: 1px solid var(--line); }
+  .recent-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: 14px;
+  }
+  .show-all { min-height: 44px; justify-content: center; width: 100%; }
+  .sub-modal-content { padding: 0 var(--gutter); }
+  .sub-modal-foot .sub-btn { flex: 1; }
+  .sub-field { margin: 6px 0 14px; }
 }
-@media (max-width: 399px) {
-  .sub-row { grid-template-columns: minmax(0, 1fr) 48px; }
-  .sub-row-actions { grid-column: 1 / -1; justify-content: space-between; }
-  .labels .sub-row-actions { display: none; }
+@media (max-width: 350px) {
+  .rss-icon { display: none; }
 }
 </style>

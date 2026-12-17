@@ -32,6 +32,7 @@ const error = shallowRef('')
 const history = shallowRef(null)
 const hasMore = shallowRef(false)
 const queryBox = shallowRef(null)
+const categoryBar = shallowRef(null)
 const focused = shallowRef(false)
 
 function focusSearch(event) {
@@ -46,6 +47,7 @@ onMounted(() => document.addEventListener('keydown', focusSearch))
 onUnmounted(() => document.removeEventListener('keydown', focusSearch))
 
 function choose(title, type) {
+  if (categoryBar.value) categoryBar.value.scrollLeft = 0
   category.value = type
   search(title)
 }
@@ -162,10 +164,10 @@ function discount({ discount, discountEndTime }) {
 </script>
 
 <template>
-  <main class="pt-search">
+  <main class="pt-search" :class="{ landing: !submitted && category === 'normal' }">
     <div ref="queryBox" class="query" @focusin="focused = true" @focusout="!$event.currentTarget.contains($event.relatedTarget) && (focused = false)">
       <Search :size="21" :stroke-width="2" />
-      <input v-model="keyword" class="query-text" aria-label="搜索资源" autocomplete="off" placeholder="搜索电影、剧集、音乐或 IMDb 编号"
+      <input v-model="keyword" class="query-text" aria-label="搜索资源" autocomplete="off" placeholder="搜索片名、关键词或 IMDb"
         confirm-type="search" @confirm="search()" @keydown.esc="focused = false" />
       <button v-if="keyword || submitted" class="clear" aria-label="清空搜索" @click="choose('', 'normal')"><X :size="17" /></button>
       <kbd v-else-if="!focused">/</kbd>
@@ -184,7 +186,7 @@ function discount({ discount, discountEndTime }) {
       <div class="controls">
         <h2>{{ submitted ? '搜索结果' : (sort === 'CREATED_DATE' && descending ? '最新资源' : '浏览资源') }}</h2>
         <small v-if="submitted && !error && (records.length || !loading)">{{ total.toLocaleString() }} 条</small>
-        <div class="filters">
+        <div ref="categoryBar" class="filters">
           <a v-for="[id,label] in categories" :key="id" href="#" :aria-current="category === id ? 'true' : undefined" @click.prevent="browse(id)">{{ label }}</a>
         </div>
         <div class="sort">
@@ -202,6 +204,7 @@ function discount({ discount, discountEndTime }) {
         <div class="information">
           <a class="release" href="#" :title="item.title" @click.prevent>{{ item.title }}</a>
           <div class="metadata">
+            <span class="phone-size">{{ item.formattedSize }}</span>
             <span v-if="discount(item.status)" class="offer">{{ discount(item.status) }}</span>
             <span v-if="api.checkTorrentDownloaded(item.id, item.size, history).downloaded" class="downloaded">已下载</span>
             <span v-if="item.standard && item.standard !== '未知'" class="quality">{{ item.standard }}</span>
@@ -296,7 +299,7 @@ small { max-width:115px; color:var(--muted); font-size:12px; overflow:hidden; te
 .offer { color:var(--good); background:#50d6ad19; }
 .downloaded { color:#87bbff; background:#87bbff19; }
 .score { color:#d5bc88; }
-.compact-size { display:none; }
+.compact-size,.phone-size { display:none; }
 .size { color:#d2d6df; text-align:right; font-size:13px; width:81px; }
 .peers { gap:10px; width:105px; margin-left:8px; }
 .peers span { gap:3px; font-size:12px; color:var(--muted); min-width:46px; }
@@ -311,27 +314,109 @@ small { max-width:115px; color:var(--muted); font-size:12px; overflow:hidden; te
   .resource{gap:10px}
   .copy,.size{display:none}.compact-size{display:block}
 }
-@media(max-width:710px){
-  .pt-search{padding-top:16px}
-  .query{gap:9px;padding:5px 5px 5px 13px;border-radius:13px}
+@media(max-width:700px){
+  .pt-search{
+    --search-space: calc(var(--nav-height) + 54px);
+    padding-top:calc(var(--nav-height) + 8px);
+    padding-bottom:20px;
+  }
+  .query {
+    gap:8px;
+    height:46px;
+    padding:0 6px 0 13px;
+    background:#26292f;
+    border-radius:14px;
+    box-shadow:none;
+    border:1px solid #ffffff10;
+  }
+  .landing .query {
+    background:rgba(20,22,28,.58);
+    border-color:#ffffff25;
+    -webkit-backdrop-filter:blur(22px) saturate(145%);
+    backdrop-filter:blur(22px) saturate(145%);
+  }
+  .query > svg{width:19px;color:#d1d4dc}
   .query kbd{display:none}
-  .submit{height:35px;padding:0 17px;font-size:14px;border-radius:9px}
-  .query-text{font-size:14px}
-  .resources{margin-top:20px}
-  h2{font-size:17px}
-  .controls{flex-wrap:wrap;gap:10px;padding-bottom:11px}
-  .filters{order:3;width:100%;margin-left:0;justify-content:space-between}
-  .filters a{padding:4px 8px}
-  .peers{width:auto;flex-direction:column;gap:2px;margin:0}
-  .peers span{min-width:32px;font-size:11px}
-  .resource .add{padding:0;width:33px}
-  .add span,.score,.genre{display:none}
-  .metadata{gap:7px}
-  .release{font-size:14px}
+  .submit{
+    height:44px;
+    padding:0 9px;
+    border-radius:10px;
+    color:var(--accent);
+    background:transparent;
+    font-weight:600;
+    font-size:15px;
+  }
+  .submit:hover{background:transparent;color:var(--accent)}
+  .submit:active{opacity:.6}
+  .query-text{font-size:16px;height:40px}
+  .query-text :deep(.uni-input-placeholder){color:#c1c5cf;font-size:14px;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+  .query:focus-within{background:#252930fa;border-color:#ff915982}
+  .clear{width:38px;height:44px;margin-inline:-7px}
+  .recent{max-height:calc(var(--viewport-height) - var(--search-space) - 24px);overflow:auto;padding:12px 16px 18px;box-sizing:border-box}
+  .recent-title a,.keywords a {min-height:36px;box-sizing:border-box}
+  .keywords{margin-top:6px}
+  .resources{margin-top:18px}
+  h2{font-size:20px;letter-spacing:0}
+  .controls{flex-wrap:wrap;gap:0 9px;padding:0}
+  .filters{
+    order:3;
+    width:calc(100% + var(--gutter) * 2);
+    margin-inline:calc(-1 * var(--gutter));
+    padding-inline:var(--gutter);
+    justify-content:space-between;
+    gap:21px;
+    overscroll-behavior-x:contain;
+  }
+  .filters a{position:relative;display:grid;place-items:center;min-height:45px;padding:0;font-size:15px;flex:none}
+  .filters a[aria-current],.filters a:hover{background:transparent}
+  .filters a[aria-current]::after{content:"";position:absolute;bottom:0;height:3px;width:20px;background:currentColor;border-radius:2px}
+  .sort a{padding:0 8px;height:44px}
+  .sort select{height:44px}
+  .resource {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto 44px;
+    grid-template-rows:auto auto;
+    gap:7px 10px;
+    align-items:center;
+    padding:16px 0;
+  }
+  .resource:active{background:#ffffff08}
+  .information { display:contents; }
+  .artwork,.copy,.score,.desc,.compact-size,.genre{display:none}
+  .release{
+    display:-webkit-box;
+    -webkit-line-clamp:2;
+    -webkit-box-orient:vertical;
+    overflow-wrap:anywhere;
+    line-height:1.44;
+    white-space:normal;
+    font-size:15px;
+    font-weight:550;
+    grid-area:1/1/2/3;
+  }
+  .metadata{grid-area:2/1;margin:0;gap:5px 7px;flex-wrap:wrap;overflow:visible;}
+  .phone-size{display:block;font-size:12px;color:#bec4d0}
+  .peers{grid-area:2/2;justify-content:flex-end;gap:7px;margin:0;width:auto;justify-self:end}
+  .peers span{min-width:0;font-size:12px;gap:1px}
+  .resource .add{
+    grid-area:1/3/3/4;
+    height:44px;
+    width:44px;
+    padding:0;
+    border-radius:50%;
+    background:#ff91591a;
+    color:var(--accent);
+  }
+  .resource .add:active{background:#ff915939}
+  .resource .add svg{width:19px;height:19px}
+  .resource .add span{display:none}
+  .feedback{font-size:14px;text-align:center;min-height:34vh}
+  .feedback button,.next{min-height:44px}
 }
-@media(max-width:520px){
-  .artwork{display:none}
-  .resource{padding:13px 0}
-  .filters a{padding:4px 6px}
+@media(max-width:375px){
+  .filters{gap:18px}
+  .metadata{gap:5px}
+  .query-text :deep(.uni-input-placeholder){font-size:13px}
+  .filters a{font-size:14px}
 }
 </style>

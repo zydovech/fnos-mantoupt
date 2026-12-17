@@ -124,9 +124,25 @@ strong { margin-top: 10px; font-size: 14px; font-weight: 550; line-height: 20px;
 .cover:hover strong,.cover:focus-within strong { color: var(--accent); }
 small { color: var(--muted); font-size: 12px; margin-top: 3px; line-height: 17px; }
 @media (hover: none) { .art a { opacity: 1; } }
-@media (max-width: 600px) {
-  strong { font-size: 13px; margin-top: 7px; }
+@media (max-width: 700px) {
+  .cover { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .cover:active .art { opacity: .8; }
+  .cover:hover img { transform: none; }
+  .art img { -webkit-touch-callout: none; }
+  strong {
+    font-size: 14px;
+    line-height: 1.4;
+    margin-top: 7px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  small { margin-top: 2px; }
   .rating { font-size: 12px; left: 7px; bottom: 6px; }
-  .art a { top: 5px; right: 5px; width: 28px; height: 28px; }
+  .art a { top: 6px; right: 6px; width: 31px; height: 31px; opacity: 1; }
+  .art a::before { content: ''; position: absolute; inset: -6px -6px -7px -7px; }
+  .art a:active { background: var(--accent); color: #24140b; }
 }
 </style>
