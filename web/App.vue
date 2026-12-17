@@ -69,6 +69,7 @@ uni-modal .uni-modal__ft::after, uni-modal .uni-modal__btn::after { display:none
   :root {
     --gutter: max(17px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
     --nav-height: calc(46px + var(--safe-top));
+    --menu-space: calc(100px + env(safe-area-inset-right, 0px));
     --bottom-tabs: calc(55px + max(6px, var(--safe-bottom)));
     -webkit-tap-highlight-color: transparent;
     -webkit-text-size-adjust: 100%;

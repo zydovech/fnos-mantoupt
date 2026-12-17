@@ -167,7 +167,7 @@ function discount({ discount, discountEndTime }) {
   <main class="pt-search" :class="{ landing: !submitted && category === 'normal' }">
     <div ref="queryBox" class="query" @focusin="focused = true" @focusout="!$event.currentTarget.contains($event.relatedTarget) && (focused = false)">
       <Search :size="21" :stroke-width="2" />
-      <input v-model="keyword" class="query-text" aria-label="搜索资源" autocomplete="off" placeholder="搜索片名、关键词或 IMDb"
+      <input v-model="keyword" class="query-text" aria-label="搜索资源" autocomplete="off" placeholder="片名、关键词或 IMDb"
         confirm-type="search" @confirm="search()" @keydown.esc="focused = false" />
       <button v-if="keyword || submitted" class="clear" aria-label="清空搜索" @click="choose('', 'normal')"><X :size="17" /></button>
       <kbd v-else-if="!focused">/</kbd>
@@ -316,12 +316,13 @@ small { max-width:115px; color:var(--muted); font-size:12px; overflow:hidden; te
 }
 @media(max-width:700px){
   .pt-search{
-    --search-space: calc(var(--nav-height) + 54px);
-    padding-top:calc(var(--nav-height) + 8px);
+    --search-space: calc(var(--safe-top) + 54px);
+    padding-top:calc(var(--safe-top) + 8px);
     padding-bottom:20px;
   }
   .query {
-    gap:8px;
+    margin:0 calc(var(--menu-space) - var(--gutter)) 0 0;
+    gap:7px;
     height:46px;
     padding:0 6px 0 13px;
     background:#26292f;
@@ -339,7 +340,7 @@ small { max-width:115px; color:var(--muted); font-size:12px; overflow:hidden; te
   .query kbd{display:none}
   .submit{
     height:44px;
-    padding:0 9px;
+    padding:0 7px;
     border-radius:10px;
     color:var(--accent);
     background:transparent;
@@ -352,7 +353,7 @@ small { max-width:115px; color:var(--muted); font-size:12px; overflow:hidden; te
   .query-text :deep(.uni-input-placeholder){color:#c1c5cf;font-size:14px;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
   .query:focus-within{background:#252930fa;border-color:#ff915982}
   .clear{width:38px;height:44px;margin-inline:-7px}
-  .recent{max-height:calc(var(--viewport-height) - var(--search-space) - 24px);overflow:auto;padding:12px 16px 18px;box-sizing:border-box}
+  .recent{right:calc(var(--gutter) - var(--menu-space));max-height:calc(var(--viewport-height) - var(--search-space) - 24px);overflow:auto;padding:12px 16px 18px;box-sizing:border-box}
   .recent-title a,.keywords a {min-height:36px;box-sizing:border-box}
   .keywords{margin-top:6px}
   .resources{margin-top:18px}

@@ -17,7 +17,7 @@
           "navigationStyle": "custom",
           "navigationBarTextStyle": "white",
           "navigationBarBackgroundColor": "111317",
-          "statusBarStyle": "default",
+          "statusBarStyle": "hidden",
           "backgroundColor": "111317",
           "pageOrientation": "auto",
           "desktopMode": false

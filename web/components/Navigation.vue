@@ -18,12 +18,7 @@ const page = computed(() => current.value.page)
 const section = computed(() => current.value.section)
 const detail = computed(() => current.value.detail)
 const subnav = computed(() => groups.slice(1).find(([, links]) => links[0][0] === current.value.tab)?.[1])
-const scrolled = shallowRef(false)
 const stopViewport = observeViewport()
-
-function onScroll() {
-  scrolled.value = window.scrollY > 8
-}
 
 watchEffect(() => {
   document.documentElement.classList.toggle('is-detail', detail.value)
@@ -65,15 +60,12 @@ async function refresh() {
 }
 
 onMounted(() => {
-  onScroll()
-  window.addEventListener('scroll', onScroll, { passive:true })
   refresh()
   timer = setInterval(refresh, 5000)
   document.addEventListener('visibilitychange', refresh)
 })
 onUnmounted(() => {
   stopViewport()
-  window.removeEventListener('scroll', onScroll)
   clearInterval(timer)
   document.removeEventListener('visibilitychange', refresh)
 })
@@ -110,11 +102,8 @@ onUnmounted(() => {
     </a>
   </header>
   <template v-if="!detail">
-    <div class="phone-head" :class="{ transparent:page === 'search' && !scrolled }">
-      <a v-if="page === 'search'" class="phone-brand" href="#" @click.prevent="navigate('search')">
-        <img :src="logo" width="25" height="25" alt="" />馒头 PT
-      </a>
-      <div v-else-if="page === 'download'" class="rates" :title="connected ? '已连接 qBittorrent' : '正在连接'">
+    <div v-if="page !== 'search'" class="phone-head">
+      <div v-if="page === 'download'" class="rates" :title="connected ? '已连接 qBittorrent' : '正在连接'">
         <i :class="{ online:connected, offline:connected === false }"></i>
         <template v-if="stats">
           <span><ArrowDown color="var(--good)" :size="15" />{{ formatSpeed(stats.dl_info_speed) }}</span>
@@ -193,10 +182,7 @@ nav { gap:clamp(24px,3vw,46px); }
     -webkit-backdrop-filter: blur(22px) saturate(150%);
     backdrop-filter: blur(22px) saturate(150%);
   }
-  .phone-head,.backbar { top:0; height:var(--nav-height); padding-right:92px; }
-  .phone-head { transition:background-color .16s; }
-  .phone-head.transparent { background:transparent; backdrop-filter:none; -webkit-backdrop-filter:none; }
-  .phone-brand { gap:8px; color:var(--ink); font-weight:670; font-size:17px; letter-spacing:.015em; height:44px; }
+  .phone-head,.backbar { top:0; height:var(--nav-height); padding-right:var(--menu-space); }
   .rates,.rates span { display:flex; gap:4px; align-items:center; }
   .rates { gap:14px; font-size:12px; font-weight:500; color:#bfc6d1; white-space:nowrap; }
   .secondary { gap:16px; overflow-x:auto; scrollbar-width:none; }
