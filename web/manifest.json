@@ -1,0 +1,12 @@
+{
+  "name": "馒头 PT",
+  "appid": "__UNI__MANTOUPT",
+  "versionName": "1.0.2",
+  "versionCode": "102",
+  "vueVersion": "3",
+  "uniStatistics": { "enable": false },
+  "h5": {
+    "title": "馒头 PT",
+    "router": { "mode": "hash", "base": "/app/mantoupt/" }
+  }
+}

@@ -1,0 +1,13 @@
+appname=mantoupt
+version=1.0.2
+display_name=馒头 PT
+desc=搜索 PT 资源，直接用本机 qBittorrent 创建和管理下载任务，支持 RSS 订阅、自动下载和影视浏览。
+platform=x86
+os_min_version=1.1.3100
+source=thirdparty
+maintainer=Mantou PT
+desktop_uidir=ui
+desktop_applaunchname=mantoupt.main
+ctl_stop=true
+checkport=false
+disable_authorization_path=true

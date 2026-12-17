@@ -1,0 +1,17 @@
+{
+  ".url": {
+    "mantoupt.main": {
+      "title": "馒头 PT",
+      "icon": "images/icon_{0}.png",
+      "type": "iframe",
+      "protocol": "",
+      "gatewayPrefix": "/app/mantoupt",
+      "gatewaySocket": "app.sock",
+      "url": "/app/mantoupt/",
+      "allUsers": false,
+      "control": {
+        "accessPerm": "readonly"
+      }
+    }
+  }
+}

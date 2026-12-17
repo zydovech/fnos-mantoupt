@@ -1,0 +1,137 @@
+{
+  "pages": [
+    {
+      "path": "pages/download/download",
+      "style": {
+        "navigationBarTitleText": "下载任务"
+      }
+    },
+    {
+      "path": "pages/ranking/ranking",
+      "style": {
+        "navigationBarTitleText": "影视排行"
+      }
+    },
+    {
+      "path": "pages/anime/anime",
+      "style": {
+        "navigationBarTitleText": "番剧"
+      }
+    },
+    {
+      "path": "pages/search/search",
+      "style": {
+        "navigationBarTitleText": "搜索资源"
+      }
+    },
+    {
+      "path": "pages/tmdb-search/tmdb-search",
+      "style": {
+        "navigationBarTitleText": "影视搜索"
+      }
+    },
+    {
+      "path": "pages/movie-detail/movie-detail",
+      "style": {
+        "navigationBarTitleText": "电影详情"
+      }
+    },
+    {
+      "path": "pages/season-detail/season-detail",
+      "style": {
+        "navigationBarTitleText": "季度详情"
+      }
+    },
+    {
+      "path": "pages/episode-detail/episode-detail",
+      "style": {
+        "navigationBarTitleText": "剧集详情"
+      }
+    },
+    {
+      "path": "pages/person-detail/person-detail",
+      "style": {
+        "navigationBarTitleText": "演员详情"
+      }
+    },
+    {
+      "path": "pages/list-detail/list-detail",
+      "style": {
+        "navigationBarTitleText": "列表详情"
+      }
+    },
+    {
+      "path": "pages/video-player/video-player",
+      "style": {
+        "navigationBarTitleText": "视频播放"
+      }
+    },
+    {
+      "path": "pages/torrent-detail/torrent-detail",
+      "style": {
+        "navigationBarTitleText": "种子详情"
+      }
+    },
+    {
+      "path": "pages/download-detail/download-detail",
+      "style": {
+        "navigationBarTitleText": "下载详情"
+      }
+    },
+    {
+      "path": "pages/auto-download/auto-download",
+      "style": {
+        "navigationBarTitleText": "自动下载规则"
+      }
+    },
+    {
+      "path": "pages/rule-edit/rule-edit",
+      "style": {
+        "navigationBarTitleText": "规则编辑"
+      }
+    },
+    {
+      "path": "pages/rss-management/rss-management",
+      "style": {
+        "navigationBarTitleText": "RSS源管理"
+      }
+    },
+    {
+      "path": "pages/rss-detail/rss-detail",
+      "style": {
+        "navigationBarTitleText": "RSS详情"
+      }
+    },
+    {
+      "path": "pages/schedule/schedule",
+      "style": {
+        "navigationBarTitleText": "播放日程"
+      }
+    }
+  ],
+  "globalStyle": {
+    "navigationStyle": "custom",
+    "backgroundColor": "#ffffff",
+    "navigationBarTitleText": "馒头 PT"
+  },
+  "tabBar": {
+    "list": [
+      {
+        "pagePath": "pages/download/download",
+        "text": "下载任务"
+      },
+      {
+        "pagePath": "pages/search/search",
+        "text": "搜索资源"
+      },
+      {
+        "pagePath": "pages/ranking/ranking",
+        "text": "影视排行"
+      },
+      {
+        "pagePath": "pages/anime/anime",
+        "text": "番剧"
+      }
+    ]
+  }
+}

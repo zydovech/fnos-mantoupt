@@ -1,0 +1,50 @@
+// uni-app全局SCSS变量
+
+// 主题色
+$uni-color-primary: #ff6b35;
+$uni-color-success: #51cf66;
+$uni-color-warning: #ffd43b;
+$uni-color-error: #ff6b6b;
+
+// 文字颜色
+$uni-text-color: #ffffff;
+$uni-text-color-grey: #999999;
+$uni-text-color-placeholder: #999999;
+
+// 背景色
+$uni-bg-color: #1a1a1a;
+$uni-bg-color-grey: #2a2a2a;
+$uni-bg-color-hover: #333333;
+$uni-bg-color-mask: rgba(0, 0, 0, 0.4);
+
+// 边框颜色
+$uni-border-color: #333333;
+
+// 尺寸
+$uni-spacing-row-sm: 5px;
+$uni-spacing-row-base: 10px;
+$uni-spacing-row-lg: 15px;
+$uni-spacing-col-sm: 5px;
+$uni-spacing-col-base: 10px;
+$uni-spacing-col-lg: 15px;
+
+// 圆角
+$uni-border-radius-sm: 3px;
+$uni-border-radius-base: 6px;
+$uni-border-radius-lg: 9px;
+$uni-border-radius-circle: 50%;
+
+// 字体大小
+$uni-font-size-sm: 12px;
+$uni-font-size-base: 14px;
+$uni-font-size-lg: 16px;
+
+// 阴影
+$uni-shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.2);
+$uni-shadow-base: 0 4px 8px rgba(0, 0, 0, 0.3);
+$uni-shadow-lg: 0 8px 16px rgba(0, 0, 0, 0.4);
+
+// z-index
+$uni-z-index-mask: 1000;
+$uni-z-index-toast: 1010;
+$uni-z-index-top: 1020;

@@ -1,0 +1,10 @@
+/tools/
+/web/node_modules/
+/web/dist/
+/fpk/app/www/
+/fpk/app/mantoupt
+*.fpk
+*.log
+.DS_Store
+credentials.json
+.env*

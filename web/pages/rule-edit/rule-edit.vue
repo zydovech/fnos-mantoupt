@@ -1,0 +1,296 @@
+<script setup>
+import { computed, reactive, shallowRef } from 'vue'
+import { onLoad, onShow } from '@dcloudio/uni-app'
+import { Check, ChevronDown, Plus } from 'lucide-vue-next'
+import { QBAPI } from '@/utils/qb-api.js'
+import RulePreview from '../auto-download/RulePreview.vue'
+
+const api = new QBAPI()
+const editingName = shallowRef('')
+const original = shallowRef({})
+const categories = shallowRef({})
+const feeds = shallowRef([])
+const error = shallowRef('')
+const loading = shallowRef(true)
+const saving = shallowRef(false)
+const preview = shallowRef('')
+const refreshFeeds = shallowRef(false)
+const form = reactive({
+  name: '',
+  enabled: true,
+  useRegex: false,
+  mustContain: '',
+  mustNotContain: '',
+  category: '',
+  customPath: false,
+  path: '',
+  tags: '',
+  urls: []
+})
+const paths = computed(() => [...new Set(Object.values(categories.value).map(item => item.savePath).filter(Boolean))])
+const categoryNames = computed(() => [...new Set([...Object.keys(categories.value), form.category].filter(Boolean))])
+const canSave = computed(() => !saving.value && !loading.value && !error.value &&
+  form.name.trim() && form.urls.length && (!form.customPath || form.path.trim()))
+
+onLoad(options => {
+  editingName.value = options.editingRuleName || ''
+  if (!editingName.value) {
+    form.name = options.ruleName || ''
+    form.mustContain = options.mustContain || ''
+    form.category = options.assignedCategory || ''
+    form.useRegex = options.useRegex === 'true'
+  }
+  loadData()
+})
+
+onShow(async () => {
+  if (!refreshFeeds.value) return
+  refreshFeeds.value = false
+  await loadFeeds()
+})
+
+async function loadFeeds() {
+  const result = await api.getRSSFeeds()
+  if (!result.success) {
+    error.value = result.message
+    return
+  }
+  feeds.value = Object.values(result.data)
+}
+
+async function loadData() {
+  loading.value = true
+  error.value = ''
+  try {
+    const [categoryResult] = await Promise.all([api.getCategories(), loadFeeds()])
+    if (categoryResult.success) categories.value = categoryResult.data
+    if (!editingName.value) return
+    const result = await api.getAutoDownloadingRules()
+    if (!result.success || !result.data[editingName.value]) {
+      error.value = result.message || '未找到这条规则'
+      return
+    }
+    const rule = result.data[editingName.value]
+    original.value = rule
+    const path = rule.customSavePath || rule.savePath || ''
+    Object.assign(form, {
+      name: editingName.value,
+      enabled: rule.enabled !== false,
+      useRegex: !!rule.useRegex,
+      mustContain: rule.mustContain || '',
+      mustNotContain: rule.mustNotContain || '',
+      category: rule.assignedCategory || '',
+      customPath: !!(rule.useCustomPath || path.trim()),
+      path,
+      tags: Array.isArray(rule.tags) ? rule.tags.join(', ') : rule.tags || '',
+      urls: rule.affectedFeeds || []
+    })
+  } finally {
+    loading.value = false
+  }
+}
+
+function addFeed() {
+  refreshFeeds.value = true
+  uni.navigateTo({ url: '/pages/rss-management/rss-management?addFromRule=1' })
+}
+
+function toggleFeed(url) {
+  form.urls = form.urls.includes(url) ? form.urls.filter(item => item !== url) : [...form.urls, url]
+}
+
+function close() {
+  preview.value = ''
+  if (getCurrentPages().length > 1) uni.navigateBack()
+  else uni.reLaunch({ url: '/pages/auto-download/auto-download' })
+}
+
+async function saveRule() {
+  if (!canSave.value) return
+  saving.value = true
+  const name = form.name.trim()
+  try {
+    const result = await api.setAutoDownloadingRule(name, {
+      ...original.value,
+      mustContain: form.mustContain.trim(),
+      mustNotContain: form.mustNotContain.trim(),
+      assignedCategory: form.category,
+      savePath: form.customPath ? form.path.trim() : '',
+      enabled: form.enabled,
+      useRegex: form.useRegex,
+      affectedFeeds: form.urls,
+      tags: form.tags.trim()
+    })
+    if (!result.success) {
+      uni.showToast({ title: result.message, icon: 'none' })
+      return
+    }
+    uni.showToast({ title: '规则已保存', icon: 'none' })
+    preview.value = name
+  } finally {
+    saving.value = false
+  }
+}
+</script>
+
+<template>
+  <view class="subscriptions">
+    <view class="sub-toolbar">
+      <text class="sub-heading">{{ editingName ? '编辑规则' : '新建规则' }}</text>
+      <view class="sub-actions">
+        <button class="sub-btn" :disabled="saving" @click="close">取消</button>
+        <button class="sub-btn primary" :disabled="!canSave" @click="saveRule">{{ saving ? '保存中…' : '保存规则' }}</button>
+      </view>
+    </view>
+    <view v-if="loading" class="sub-state">正在读取设置…</view>
+    <view v-else-if="error" class="sub-state">
+      <text>{{ error }}</text>
+      <button class="sub-btn" @click="loadData">重试</button>
+    </view>
+    <view v-else class="editor">
+      <view class="field-group">
+        <view class="field full">
+          <text class="label required">规则名称</text>
+          <view class="name-line">
+            <input v-model="form.name" class="sub-field" placeholder="输入规则名称" :disabled="saving" :maxlength="-1" />
+            <button class="toggle" role="switch" :aria-checked="form.enabled" :disabled="saving" @click="form.enabled = !form.enabled">
+              <view class="track" :class="{ active: form.enabled }"></view>启用规则
+            </button>
+          </view>
+        </view>
+        <view class="field">
+          <view class="keyword-line">
+            <text class="label">包含关键词</text>
+            <button class="toggle" role="checkbox" :aria-checked="form.useRegex" :disabled="saving" @click="form.useRegex = !form.useRegex">
+              <view class="tick" :class="{ active: form.useRegex }"><Check v-if="form.useRegex" :size="12" :stroke-width="3" /></view>
+              正则表达式
+            </button>
+          </view>
+          <input v-model="form.mustContain" class="sub-field" :disabled="saving" :maxlength="-1"
+            :placeholder="form.useRegex ? '输入匹配表达式' : '多个关键词用空格分隔'" />
+        </view>
+        <view class="field">
+          <text class="label">排除关键词</text>
+          <input v-model="form.mustNotContain" class="sub-field" :disabled="saving" :maxlength="-1"
+            :placeholder="form.useRegex ? '输入排除表达式' : '多个关键词用空格分隔'" />
+        </view>
+      </view>
+      <view class="field-group">
+        <view class="field">
+          <text class="label">下载分类</text>
+          <view class="select">
+            <select v-model="form.category" class="sub-field" aria-label="下载分类" :disabled="saving">
+              <option value="">无分类</option>
+              <option v-for="name in categoryNames" :key="name" :value="name">{{ name }}</option>
+            </select>
+            <ChevronDown :size="15" class="select-arrow" />
+          </view>
+        </view>
+        <view class="field">
+          <text class="label">标签</text>
+          <input v-model="form.tags" class="sub-field" :disabled="saving" :maxlength="-1" placeholder="多个标签用英文逗号分隔" />
+        </view>
+        <view class="field full">
+          <button class="toggle" role="checkbox" :aria-checked="form.customPath" :disabled="saving" @click="form.customPath = !form.customPath">
+            <view class="tick" :class="{ active: form.customPath }"><Check v-if="form.customPath" :size="12" :stroke-width="3" /></view>
+            自定义保存目录
+          </button>
+          <view v-if="form.customPath" class="name-line">
+            <input v-model="form.path" class="sub-field" :disabled="saving" :maxlength="-1" placeholder="输入 qBittorrent 可访问的保存路径" />
+            <select v-if="paths.length" class="sub-field paths" aria-label="选择分类路径" :disabled="saving"
+              :value="paths.includes(form.path) ? form.path : ''" @change="form.path = $event.target.value">
+              <option value="">手动输入</option>
+              <option v-for="path in paths" :key="path" :value="path">{{ path }}</option>
+            </select>
+          </view>
+        </view>
+      </view>
+      <view class="field-group">
+        <view class="field full">
+          <view class="keyword-line">
+            <text class="label required">RSS 订阅</text>
+            <text class="sub-muted">已选 {{ form.urls.length }} 项</text>
+          </view>
+          <view class="feed-choices">
+            <button v-for="feed in feeds" :key="feed.path" class="toggle feed-choice" role="checkbox"
+              :aria-checked="form.urls.includes(feed.url)" :disabled="saving" @click="toggleFeed(feed.url)">
+              <view class="tick" :class="{ active: form.urls.includes(feed.url) }">
+                <Check v-if="form.urls.includes(feed.url)" :size="12" :stroke-width="3" />
+              </view>
+              <text class="sub-elide" :title="feed.name">{{ feed.name }}</text>
+            </button>
+            <button v-if="!feeds.length" class="sub-btn" :disabled="saving" @click="addFeed"><Plus :size="15" /> 添加订阅</button>
+          </view>
+        </view>
+      </view>
+    </view>
+    <RulePreview v-if="preview" :name="preview" :api="api" @close="close" />
+  </view>
+</template>
+
+<style scoped lang="scss">
+@import '../rss-management/subscriptions.scss';
+.editor { padding: 0 var(--gutter) 20px; }
+.field-group {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 20px;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+.field { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.full { grid-column: 1 / -1; }
+.name-line, .keyword-line { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.label { display: block; font-weight: 500; line-height: 20px; }
+.required::after { content: ' *'; color: #cf3a43; }
+.select { position: relative; }
+.select .sub-field { appearance: none; padding-right: 28px; }
+.select-arrow { pointer-events: none; position: absolute; right: 10px; top: 10px; color: var(--muted); }
+.paths { width: 34%; }
+.toggle {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  border: none;
+  border-radius: 0;
+  font-size: 13px;
+  line-height: 20px;
+  cursor: pointer;
+  &::after { border: none; }
+  &:hover { color: var(--accent); }
+}
+.track, .tick { box-sizing: border-box; flex-shrink: 0; }
+.track {
+  width: 32px;
+  height: 18px;
+  border-radius: 9px;
+  background: #c9cfd9;
+  display: flex;
+  align-items: center;
+  padding: 2px;
+  &::after { content: ''; width: 14px; height: 14px; border-radius: 50%; background: white; }
+  &.active { justify-content: flex-end; background: var(--accent); }
+}
+.tick {
+  display: grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  border: 1px solid #c4cbd6;
+  border-radius: 4px;
+  color: white;
+  &.active { background: var(--accent); border-color: var(--accent); }
+}
+.feed-choices { display: flex; flex-wrap: wrap; gap: 4px 22px; }
+.feed-choice { height: 28px; }
+@media (max-width: 580px) {
+  .field-group { grid-template-columns: minmax(0, 1fr); }
+}
+</style>

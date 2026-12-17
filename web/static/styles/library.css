@@ -1,0 +1,24 @@
+.library{padding:0 22px 24px}
+.library-head,.library-filter,.library-tabs,.library-query{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.library-head{min-height:68px;justify-content:space-between;box-sizing:border-box;padding:12px 0}
+.library-head h1{font-size:20px;font-weight:600;line-height:28px}
+.library-tabs{gap:24px;border-bottom:1px solid #e8ebf0;flex-wrap:nowrap;overflow:auto;scrollbar-width:none}
+.library-tabs a{color:#515968;white-space:nowrap;line-height:38px;border-bottom:2px solid transparent;font-size:14px;text-decoration:none}
+.library-tabs a.active{color:#2764e7;border-color:currentColor;font-weight:600}
+.library-tabs a:hover{color:#2764e7}
+.library-filter{gap:8px;margin-top:16px}
+.library select,.library-query,.library .secondary{background:#fff;border:1px solid #dadee6;color:#414b5e;font-size:13px;border-radius:6px;height:32px;padding:0 10px;line-height:30px;box-sizing:border-box}
+.library select{max-width:145px}
+.library-query{gap:8px;flex-wrap:nowrap;width:min(270px,100%);color:#848b9a}
+.library-query uni-input{flex:1;font-size:13px;color:#20242e;min-width:0}
+.library-query:focus-within,.library select:hover,.library .secondary:hover{border-color:#7297eb}
+.library .secondary{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.cover-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:22px 16px;margin:20px 0}
+.lib-state{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:260px;color:#7a8291;gap:14px;font-size:14px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);padding:18px 0 2px;gap:6px}
+.week a{color:#687387;display:grid;place-items:center;gap:4px;text-decoration:none;border-radius:6px;background:#f7f8fb;font-size:12px;padding:8px 0}
+.week a strong{font-size:14px;color:#20242e}
+.week a.today strong{color:#2764e7}
+.week a:hover,.week a.active{background:#eaf1ff;color:#2764e7}
+.week a.active{box-shadow:inset 0 0 0 1px #8bb1ff}
+@media(max-width:700px){.library{padding:0 14px 18px}.cover-grid{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:14px 10px}.library-filter select{max-width:115px}.library-tabs{gap:16px}.week{gap:2px}.week a strong{font-size:12px}}
