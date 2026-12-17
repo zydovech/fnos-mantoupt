@@ -1,16 +1,21 @@
 <script setup>
-import { onMounted, onUnmounted, shallowRef } from 'vue'
+import { computed, onMounted, onUnmounted, shallowRef } from 'vue'
 import { onReachBottom, onShow } from '@dcloudio/uni-app'
 import {
-  Search, X, History, Trash2, Download, Copy, ArrowUp, ArrowDown, ChevronDown,
+  Search, X, History, Trash2, Rows3, Layers, ChevronDown,
   ArrowDownWideNarrow, ArrowUpWideNarrow
 } from 'lucide-vue-next'
 import Spotlight from '../../components/Spotlight.vue'
-import MediaGlyph from '../../components/MediaGlyph.vue'
+import ResourceGroup from '../../components/ResourceGroup.vue'
+import ReleaseLine from '../../components/ReleaseLine.vue'
+import { describeRelease } from '../../utils/release.js'
+import { groupResources } from '../../utils/resource-groups.js'
+import { createPosterLoader } from '../../utils/poster.js'
 import PTAPI from '../../utils/pt-api.js'
-import TorrentDownload from '../../components/torrent-download.vue'
 
 const api = new PTAPI()
+const loadPoster = createPosterLoader(api)
+const grouped = shallowRef(true)
 const categories = [
   ['normal', '全部'], ['movie', '电影'], ['tvshow', '电视剧'], ['anime', '动漫'],
   ['tvshow_han', '韩剧'], ['music', '音乐'], ['adult', '成人']
@@ -31,6 +36,12 @@ const loading = shallowRef(false)
 const error = shallowRef('')
 const history = shallowRef(null)
 const hasMore = shallowRef(false)
+const releases = computed(() => records.value.map(item => ({
+  ...item,
+  offer:discount(item.status),
+  downloaded:api.checkTorrentDownloaded(item.id, item.size, history.value).downloaded
+})))
+const groups = computed(() => groupResources(releases.value))
 const queryBox = shallowRef(null)
 const categoryBar = shallowRef(null)
 const focused = shallowRef(false)
@@ -87,7 +98,7 @@ async function fetchPage() {
     const result = await api.searchTorrents(submitted.value, category.value, page + 1, sort.value, descending.value ? 'DESC' : 'ASC')
     if (request !== version) return
     page = result.pageNumber
-    records.value = records.value.concat(result.items)
+    records.value = records.value.concat(result.items.map(item => ({ ...item, release:describeRelease(item) })))
     hasMore.value = result.items.length > 0 && page < result.totalPage
     total.value = result.total
     fetchHistory(result.items, request)
@@ -198,31 +209,19 @@ function discount({ discount, discountEndTime }) {
           </select>
           <ChevronDown :size="13" />
         </div>
+        <button class="layout" :aria-label="grouped ? '逐条显示文件名' : '按影片合并'" :title="grouped ? '逐条显示文件名' : '按影片合并'"
+          @click="grouped = !grouped">
+          <Rows3 v-if="grouped" :size="17" /><Layers v-else :size="17" />
+        </button>
       </div>
-      <div v-for="item in records" :key="item.id" class="resource" @click="openDetail(item)" @longpress="copyTitle(item)">
-        <MediaGlyph class="artwork" :name="item.title" :category="item.category" />
-        <div class="information">
-          <a class="release" href="#" :title="item.title" @click.prevent>{{ item.title }}</a>
-          <div class="metadata">
-            <span class="phone-size">{{ item.formattedSize }}</span>
-            <span v-if="discount(item.status)" class="offer">{{ discount(item.status) }}</span>
-            <span v-if="api.checkTorrentDownloaded(item.id, item.size, history).downloaded" class="downloaded">已下载</span>
-            <span v-if="item.standard && item.standard !== '未知'" class="quality">{{ item.standard }}</span>
-            <span class="genre">{{ item.category }}</span>
-            <span class="compact-size">{{ item.formattedSize }}</span>
-            <span v-if="item.doubanRating > 0" class="score">豆瓣 {{ item.doubanRating }}</span>
-            <span v-if="item.imdbRating > 0" class="score">IMDb {{ item.imdbRating }}</span>
-            <span v-if="item.shortDescription" class="desc" :title="item.smallDescr">{{ item.shortDescription }}</span>
-          </div>
-        </div>
-        <span class="size">{{ item.formattedSize }}</span>
-        <div class="peers">
-          <span title="做种"><ArrowUp :size="14" />{{ item.status.seeders }}</span>
-          <span title="下载"><ArrowDown :size="14" />{{ item.status.leechers }}</span>
-        </div>
-        <button class="copy" title="复制名称" aria-label="复制名称" @click.stop="copyTitle(item)"><Copy :size="15" /></button>
-        <TorrentDownload class="add" :api="api" :torrent="item"><Download :size="15" /><span>下载</span></TorrentDownload>
+      <div v-if="grouped" class="films">
+        <ResourceGroup v-for="group in groups" :key="group.key" :group="group"
+          :initially-open="Boolean(submitted) && groups.length === 1" :api="api" :load-poster="loadPoster"
+          @open="openDetail" @copy="copyTitle" />
       </div>
+      <template v-else>
+        <ReleaseLine v-for="item in releases" :key="item.id" raw :item="item" :api="api" @open="openDetail" @copy="copyTitle" />
+      </template>
       <div v-if="loading" class="feedback">正在搜索…</div>
       <div v-else-if="error" class="feedback">
         {{ error }}<button @click="fetchPage">重试</button>
@@ -245,7 +244,7 @@ function discount({ discount, discountEndTime }) {
   margin:auto;
 }
 a { color:inherit; text-decoration:none; }
-button,.query,.recent-title,.recent-title a,.keywords,.controls,.filters,.sort,.sort a,.resource,.metadata,.peers,.peers span,.feedback { display:flex; align-items:center; }
+button,.query,.recent-title,.recent-title a,.keywords,.controls,.filters,.sort,.sort a,.feedback { display:flex; align-items:center; }
 button { padding:0; justify-content:center; gap:6px; margin:0; border:0; background:transparent; color:var(--muted); border-radius:8px; font:inherit; line-height:1; flex:none; }
 button:hover { color:var(--ink); }
 .query {
@@ -266,9 +265,9 @@ button:hover { color:var(--ink); }
 .query:focus-within { border-color:#ff9159b5; box-shadow:0 0 0 3px #ff915911,0 6px 24px #0002; }
 .query-text { flex:1; min-width:0; font-size:16px; height:36px; color:var(--ink); caret-color:var(--accent); }
 .query kbd { display:grid; place-items:center; font:13px system-ui; width:20px; height:20px; border:1px solid #ffffff26; border-radius:5px; color:#b1b5c1; }
-.clear,.copy { width:30px; height:30px; }
+.clear { width:30px; height:30px; }
 .submit { height:39px; padding:0 30px; border-radius:10px; color:#24140b; background:var(--accent); font-weight:650; font-size:15px; }
-.submit:hover,.resource .add:hover { color:#24140b; background:#ffab76; }
+.submit:hover { color:#24140b; background:#ffab76; }
 .recent { position:absolute; top:calc(100% + 8px); left:0; right:0; padding:16px 20px 20px; border-radius:14px; background:#22252cf7; backdrop-filter:blur(18px); box-shadow:0 10px 36px #0007; border:1px solid #ffffff12; font-size:13px; }
 .recent-title,.recent-title a { gap:6px; }
 .recent-title a { margin-left:auto; font-size:12px; }
@@ -288,31 +287,13 @@ small { max-width:115px; color:var(--muted); font-size:12px; overflow:hidden; te
 .sort select { border:0; background:transparent; color:inherit; font-size:13px; appearance:none; padding-right:18px; }
 .sort svg:last-child { pointer-events:none; margin-left:-14px; }
 .sort a:hover,.sort select:hover { color:var(--ink); }
-.resource { gap:14px; padding:16px 0; border-bottom:1px solid #ffffff10; cursor:pointer; }
-.resource:hover { background:linear-gradient(90deg,transparent,#ffffff05,transparent); }
-.information { flex:1; min-width:0; }
-.release,.desc { display:block; text-overflow:ellipsis; overflow:hidden; white-space:nowrap; }
-.release { font-size:15px; color:#edf0f6; font-weight:500; }
-.resource:hover .release { color:var(--accent); }
-.metadata { margin-top:6px; gap:10px; font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; }
-.offer,.quality,.downloaded { font-size:11px; font-weight:500; background:var(--raised); color:#c4cad6; line-height:18px; padding:0 5px; border-radius:4px; }
-.offer { color:var(--good); background:#50d6ad19; }
-.downloaded { color:#87bbff; background:#87bbff19; }
-.score { color:#d5bc88; }
-.compact-size,.phone-size { display:none; }
-.size { color:#d2d6df; text-align:right; font-size:13px; width:81px; }
-.peers { gap:10px; width:105px; margin-left:8px; }
-.peers span { gap:3px; font-size:12px; color:var(--muted); min-width:46px; }
-.peers span:first-child { color:var(--good); }
-.copy:hover { background:var(--raised); }
-.resource .add { background:#ff915915; color:var(--accent); padding:0 13px; height:32px; font-size:13px; font-weight:580; }
+.layout { width:32px; height:32px; margin-left:4px; }
+@media(hover:hover){ .layout:hover { background:var(--raised); } }
 .feedback { gap:14px; justify-content:center; flex-direction:column; min-height:130px; color:var(--muted); }
 .feedback button,.next { color:var(--accent); background:var(--surface); padding:10px 18px; }
 .next { margin:18px auto; }
 @media(max-width:840px){
   .filters{gap:2px}.filters a{padding:5px 9px}
-  .resource{gap:10px}
-  .copy,.size{display:none}.compact-size{display:block}
 }
 @media(max-width:700px){
   .pt-search{
@@ -373,50 +354,14 @@ small { max-width:115px; color:var(--muted); font-size:12px; overflow:hidden; te
   .filters a[aria-current]::after{content:"";position:absolute;bottom:0;height:3px;width:20px;background:currentColor;border-radius:2px}
   .sort a{padding:0 8px;height:44px}
   .sort select{height:44px}
-  .resource {
-    display:grid;
-    grid-template-columns:minmax(0,1fr) auto 44px;
-    grid-template-rows:auto auto;
-    gap:7px 10px;
-    align-items:center;
-    padding:16px 0;
-  }
-  .resource:active{background:#ffffff08}
-  .information { display:contents; }
-  .artwork,.copy,.score,.desc,.compact-size,.genre{display:none}
-  .release{
-    display:-webkit-box;
-    -webkit-line-clamp:2;
-    -webkit-box-orient:vertical;
-    overflow-wrap:anywhere;
-    line-height:1.44;
-    white-space:normal;
-    font-size:15px;
-    font-weight:550;
-    grid-area:1/1/2/3;
-  }
-  .metadata{grid-area:2/1;margin:0;gap:5px 7px;flex-wrap:wrap;overflow:visible;}
-  .phone-size{display:block;font-size:12px;color:#bec4d0}
-  .peers{grid-area:2/2;justify-content:flex-end;gap:7px;margin:0;width:auto;justify-self:end}
-  .peers span{min-width:0;font-size:12px;gap:1px}
-  .resource .add{
-    grid-area:1/3/3/4;
-    height:44px;
-    width:44px;
-    padding:0;
-    border-radius:50%;
-    background:#ff91591a;
-    color:var(--accent);
-  }
-  .resource .add:active{background:#ff915939}
-  .resource .add svg{width:19px;height:19px}
-  .resource .add span{display:none}
+  .layout{width:42px;height:44px;margin:0 -9px 0 -4px}
   .feedback{font-size:14px;text-align:center;min-height:34vh}
   .feedback button,.next{min-height:44px}
 }
 @media(max-width:375px){
   .filters{gap:18px}
-  .metadata{gap:5px}
+  .controls small{font-size:11px}
+  .controls{column-gap:6px}
   .query-text :deep(.uni-input-placeholder){font-size:13px}
   .filters a{font-size:14px}
 }

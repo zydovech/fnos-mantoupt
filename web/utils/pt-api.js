@@ -659,6 +659,7 @@ class PTAPI {
         lastModifiedDate: item.lastModifiedDate,
         name: item.name,
         title: item.name, // 添加title字段，与search.vue保持一致
+        hasChineseSubtitle: item.hasChineseSubtitle === true,
         smallDescr: item.smallDescr,
         shortDescription, // 处理后的短描述
         imdb: item.imdb,
