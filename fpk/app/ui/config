@@ -2,7 +2,7 @@
   ".url": {
     "mantoupt.main": {
       "title": "馒头 PT",
-      "icon": "images/icon_{0}.png",
+      "icon": "images/mantou_{0}.png",
       "type": "iframe",
       "protocol": "",
       "gatewayPrefix": "/app/mantoupt",

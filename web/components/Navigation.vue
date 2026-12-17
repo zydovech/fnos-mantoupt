@@ -7,7 +7,7 @@ import { observeViewport } from '../utils/viewport.js'
 import { downloads } from '../utils/download-flow.js'
 import DownloadSheet from './DownloadSheet.vue'
 import DownloadNotice from './DownloadNotice.vue'
-import logo from '../static/mantou.svg'
+import logo from '../static/mantou.png'
 
 const props = defineProps({ route: { type: Object, required: true } })
 const groups = [
