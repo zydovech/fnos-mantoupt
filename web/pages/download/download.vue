@@ -96,6 +96,7 @@ function afterAdd() {
   const alreadyShowingNewest = !searching.value && filter.value === 'all' && sort.value === 'added_on' &&
     category.value === '' && descending.value
   showAdd.value = false
+  requestAnimationFrame(() => window.scrollTo(0, 0))
   search.value = ''
   filter.value = 'all'
   sort.value = 'added_on'

@@ -3,14 +3,15 @@ import { shallowRef } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import { ArrowDownWideNarrow, Newspaper, RefreshCw } from 'lucide-vue-next'
 import { QBAPI } from '@/utils/qb-api.js'
-import { newestFirst } from './format.js'
+import { downloads } from '../../utils/download-flow.js'
+import { newestFirst, articleSize } from './format.js'
 import ArticleList from './ArticleList.vue'
 
 const api = new QBAPI()
 const feedName = shallowRef('')
 const loading = shallowRef(false)
 const error = shallowRef('')
-const submitting = shallowRef(false)
+const { pending:submitting } = downloads
 const articles = shallowRef([])
 
 onLoad(options => {
@@ -47,20 +48,10 @@ async function loadArticles(refresh = false) {
   }
 }
 
-async function downloadArticle(article) {
-  if (submitting.value) return
-  submitting.value = true
-  try {
-    const { confirm } = await uni.showModal({
-      title: '确认下载',
-      content: '将「' + article.title + '」添加到 qBittorrent？'
-    })
-    if (!confirm) return
-    const result = await api.addTorrent(article.torrentURL || article.link)
-    uni.showToast({ title: result.success ? '已提交到 qBittorrent' : result.message, icon: 'none' })
-  } finally {
-    submitting.value = false
-  }
+function downloadArticle(article) {
+  const url = article.torrentURL || article.link
+  const item = { name: article.title || '订阅资源', formattedSize: articleSize(article) }
+  downloads.open(item, '', null, () => api.addTorrent(url))
 }
 </script>
 

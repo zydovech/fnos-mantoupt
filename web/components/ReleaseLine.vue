@@ -4,7 +4,7 @@ import { Copy, Download } from 'lucide-vue-next'
 import ReleaseStats from './ReleaseStats.vue'
 import TorrentDownload from './torrent-download.vue'
 
-const props = defineProps({ api:{type:Object,required:true}, item:{type:Object,required:true}, raw:Boolean })
+const props = defineProps({ api:{type:Object,required:true}, item:{type:Object,required:true}, movie:Object, raw:Boolean })
 const emit = defineEmits(['open','copy'])
 const release = computed(() => props.item.release)
 const description = computed(() => {
@@ -31,7 +31,7 @@ const description = computed(() => {
     <ReleaseStats class="line-stats" :item="item" />
     <div class="actions">
       <button class="copy" aria-label="复制名称" title="复制名称" @click.stop="emit('copy',item)"><Copy :size="16" /></button>
-      <TorrentDownload class="download" :api="api" :torrent="item"><Download :size="17" /><span>下载</span></TorrentDownload>
+      <TorrentDownload class="download" :api="api" :torrent="item" :movie="movie"><Download :size="17" /><span>下载</span></TorrentDownload>
     </div>
   </div>
 </template>

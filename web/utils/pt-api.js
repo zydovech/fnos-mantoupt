@@ -1077,6 +1077,7 @@ class PTAPI {
       title: data.name || '', // 使用title字段，与master分支保持一致
       name: data.name || '',
       smallDescr: data.smallDescr || '',
+      hasChineseSubtitle: data.hasChineseSubtitle === true,
       category: this.getCategoryName(data.category),
       source: this.getSourceName(data.source),
       medium: data.medium || '',

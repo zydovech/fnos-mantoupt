@@ -1,9 +1,12 @@
 <script setup>
-import { computed, onMounted, onUnmounted, shallowRef, watchEffect } from 'vue'
+import { computed, onMounted, onUnmounted, shallowRef, watch, watchEffect } from 'vue'
 import { ArrowDown, ArrowUp, CalendarDays, ChevronDown, ChevronLeft, Clapperboard, Compass, Download, GalleryVerticalEnd, Rss, Search, Workflow } from 'lucide-vue-next'
 import { formatSpeed } from '../utils/torrent-display.js'
 import { navigationState } from '../utils/navigation.js'
 import { observeViewport } from '../utils/viewport.js'
+import { downloads } from '../utils/download-flow.js'
+import DownloadSheet from './DownloadSheet.vue'
+import DownloadNotice from './DownloadNotice.vue'
 import logo from '../static/mantou.svg'
 
 const props = defineProps({ route: { type: Object, required: true } })
@@ -19,6 +22,12 @@ const section = computed(() => current.value.section)
 const detail = computed(() => current.value.detail)
 const subnav = computed(() => groups.slice(1).find(([, links]) => links[0][0] === current.value.tab)?.[1])
 const stopViewport = observeViewport()
+const { selection, added, pending, error } = downloads
+
+watch(() => props.route.value, () => {
+  downloads.cancel()
+  downloads.dismiss()
+})
 
 watchEffect(() => {
   document.documentElement.classList.toggle('is-detail', detail.value)
@@ -72,6 +81,9 @@ onUnmounted(() => {
 </script>
 
 <template>
+  <DownloadSheet v-if="selection" :item="selection" :busy="pending" :error="error"
+    @cancel="downloads.cancel" @submit="downloads.confirm" />
+  <DownloadNotice v-if="added" :item="added" @view="downloads.viewDownloads" @dismiss="downloads.dismiss" />
   <div v-if="expanded" class="shade" @click="expanded = false"></div>
   <header class="global-nav" @keydown.esc="expanded = false">
     <a href="#" class="brand" aria-label="馒头 PT 首页" @click.prevent="navigate('search')">

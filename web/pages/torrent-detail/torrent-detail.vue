@@ -146,7 +146,7 @@ function addRule() {
           </view>
         </view>
         <view class="pt-commands">
-          <TorrentDownload class="pt-button pt-primary" :api="api" :torrent="torrent"><Download :size="16" />添加下载</TorrentDownload>
+          <TorrentDownload class="pt-button pt-primary" :api="api" :torrent="torrent" :movie="movie"><Download :size="16" />添加下载</TorrentDownload>
           <button class="pt-button" aria-label="创建自动下载规则" @click="addRule">
             <ListPlus :size="17" />
             <span class="pt-full-action">创建自动下载规则</span><span class="pt-mobile-action">自动规则</span>

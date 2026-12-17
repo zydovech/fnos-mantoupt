@@ -1,6 +1,6 @@
 <script setup>
 import { nextTick, onBeforeUnmount, onMounted, shallowRef } from 'vue'
-import { ArrowDownToLine, ChevronDown, CircleAlert, X } from 'lucide-vue-next'
+import { ArrowDownToLine, ChevronDown, CircleAlert, Folder, Link2, LoaderCircle, X } from 'lucide-vue-next'
 
 const props = defineProps({
   api: { type: Object, required: true },
@@ -58,8 +58,8 @@ async function submit() {
     @cancel.prevent="cancel" @click.self="cancel" @keydown="onKey">
     <section>
       <header>
-        <ArrowDownToLine class="download-icon" :size="20" />
-        <h2>新建任务</h2>
+        <Link2 class="download-icon" :size="21" />
+        <h2>新建下载任务</h2>
         <button class="close" aria-label="关闭" tabindex="0" :disabled="busy"
           @keydown.enter.prevent="cancel" @keydown.space.prevent="cancel" @click="cancel"><X :size="18" /></button>
       </header>
@@ -68,7 +68,7 @@ async function submit() {
         placeholder="粘贴磁力链接或 HTTP(S) 种子地址" @input="error = ''" />
       <div v-if="error" class="form-error" role="alert"><CircleAlert :size="15" />{{ error }}</div>
       <div class="category-row">
-        <div class="field-label">任务分类</div>
+        <div class="field-label"><Folder :size="18" />任务分类</div>
         <div class="category-field">
           <select v-model="category" aria-label="任务分类" :disabled="busy">
             <option value="">无分类</option>
@@ -78,11 +78,10 @@ async function submit() {
         </div>
       </div>
       <footer>
-        <button class="cancel" tabindex="0" :disabled="busy" @click="cancel"
-          @keydown.enter.prevent="cancel" @keydown.space.prevent="cancel">取消</button>
         <button class="submit" tabindex="0" :disabled="busy || !url.trim()" @click="submit"
           @keydown.enter.prevent="submit" @keydown.space.prevent="submit">
-          {{ busy ? '提交中' : '开始下载' }}
+          <LoaderCircle v-if="busy" class="spinner" :size="19" /><ArrowDownToLine v-else :size="19" />
+          {{ busy ? '正在添加' : '开始下载' }}
         </button>
       </footer>
     </section>
@@ -102,17 +101,17 @@ async function submit() {
   overscroll-behavior: contain;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 15px;
+  border-radius: 23px;
   color: var(--ink);
   color-scheme: dark;
   font: inherit;
   font-size: 14px;
   box-shadow: 0 16px 60px #0006;
 }
-.new-torrent::backdrop { background: #030508a8; backdrop-filter: blur(3px); }
-section { padding: 20px 24px 23px; }
+.new-torrent::backdrop { background: #030508a8; backdrop-filter: blur(4px); }
+section { padding: 20px 24px 24px; }
 header, footer, .form-error { display: flex; align-items: center; gap: 10px; }
-header h2 { font-size: 18px; font-weight: 600; margin: 0; }
+header h2 { font-size: 19px; font-weight: 600; margin: 0; }
 .download-icon { color: var(--accent); }
 footer { justify-content: flex-end; margin-top: 26px; }
 .new-torrent button {
@@ -131,11 +130,18 @@ footer { justify-content: flex-end; margin-top: 26px; }
   color: var(--ink);
 }
 .new-torrent button::after { border: 0; }
-.new-torrent .close { margin-left: auto; width: 29px; height: 29px; padding: 0; color: var(--muted); background: none; }
+.new-torrent .close { margin-left: auto; width: 32px; height: 32px; padding: 0; color: #e3e6ed; background: #ffffff11; border-radius: 50%; }
 .new-torrent .close:hover { color: var(--ink); background: var(--raised); }
-.new-torrent .submit { background: var(--accent); color: #24140b; font-weight: 600; }
+.new-torrent .submit {
+  width:100%; height:48px; gap:8px; background:var(--accent); color:#271308;
+  border-radius:14px; font-size:16px; font-weight:640;
+}
+.spinner { animation:spin 1s linear infinite; }
+@keyframes spin { to { transform:rotate(360deg); } }
+.category-row .field-label { display:flex; align-items:center; gap:9px; }
+.category-row .field-label svg { color:var(--muted); }
 .new-torrent button:not([disabled]):hover { filter: brightness(1.1); }
-.new-torrent button[disabled] { opacity: .5; cursor: default; }
+.new-torrent button[disabled] { color:#aab0bb; background:#30343b; cursor:default; }
 .new-torrent button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .field-label { margin: 20px 0 8px; font-size: 13px; font-weight: 500; }
 .url, select {
@@ -169,18 +175,19 @@ select:focus, .url:focus-within { outline: 0; border-color: var(--accent); }
     margin: 0;
     max-height: calc(var(--height) - var(--safe-top, 0px) - 6px);
     border: none;
-    border-radius: 21px 21px 0 0;
+    border-radius: 26px 26px 0 0;
     font-size: 15px;
   }
   .new-torrent::backdrop { touch-action: none; }
-  section { padding: 0 var(--gutter); }
+  section { padding: 0 max(20px,var(--gutter)); }
   header {
     height: clamp(46px, calc(var(--height) * .14), 62px);
     gap: 8px;
   }
-  header h2 { font-size: 18px; }
-  .new-torrent .close { width: 44px; height: 44px; margin-right: -9px; }
-  .close svg { width: 20px; height: 20px; }
+  header h2 { font-size: 19px; }
+  .new-torrent .close { width:44px; height:44px; margin-right:-9px; background:none; }
+  .new-torrent .close::before { content:''; position:absolute; inset:7px; background:#ffffff11; border-radius:50%; }
+  .close svg { width: 18px; height: 18px; }
   .field-label { font-size: 14px; margin: 0 0 8px; }
   section > .field-label { display:none; }
   .url {
@@ -216,9 +223,8 @@ select:focus, .url:focus-within { outline: 0; border-color: var(--accent); }
     bottom: 0;
     background: var(--surface);
     margin: 0;
-    padding: 12px 0 max(14px, var(--safe-bottom, 0px));
+    padding:10px 0 max(18px,var(--safe-bottom));
   }
-  .new-torrent footer button { flex: 1; height: 46px; border-radius: 13px; font-weight: 600; }
-  .new-torrent footer .submit { flex: 1.6; }
+  .new-torrent footer .submit { height:clamp(44px,calc(var(--available) - 228px),51px); }
 }
 </style>

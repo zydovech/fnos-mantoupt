@@ -102,11 +102,11 @@ function select() {
       </div>
       <div v-else class="actions">
         <button class="copy" aria-label="复制名称" title="复制名称" @click.stop="emit('copy',item)"><Copy :size="16" /></button>
-        <TorrentDownload class="add" :api="api" :torrent="item"><Download :size="17" /><span>下载</span></TorrentDownload>
+        <TorrentDownload class="add" :api="api" :torrent="item" :movie="movie"><Download :size="17" /><span>下载</span></TorrentDownload>
       </div>
     </div>
     <div v-if="expanded" class="versions">
-      <ReleaseLine v-for="record in group.items" :key="record.id" :item="record" :api="api"
+      <ReleaseLine v-for="record in group.items" :key="record.id" :item="record" :api="api" :movie="movie"
         @open="emit('open',$event)" @copy="emit('copy',$event)" />
     </div>
   </article>
