@@ -111,3 +111,51 @@ test('remastering resolution does not replace the encoded video resolution', () 
   assert.equal(item.quality, '1080p')
   assert.equal(item.year, '1975')
 })
+
+test('a bracketed episode and a spaced season marker do not obscure the Chinese title', () => {
+  const episode = describeRelease({
+    name: 'Signal 2026 S02E05 1080p AMZN WEB-DL DDP 2.0 H.264-NatDrake',
+    smallDescr: '信号 [第二季 第05集] / 解码追凶(港) / 暗号'
+  })
+  assert.equal(episode.title, '信号')
+  assert.equal(episode.episode, 'S02E05')
+  assert.equal(episode.team, 'NatDrake')
+  const season = describeRelease({
+    name: '[信号].Signal.2016.S01.Complete.1080p.NF.WEB-DL.H264.AAC-UBWEB',
+    smallDescr: '信号 第 1 季 / 시그널 / Signal 全 16 集 (2016)'
+  })
+  assert.equal(season.title, episode.title)
+  assert.equal(season.original, 'Signal')
+  assert.equal(season.episode, 'S01E01-E16')
+})
+
+test('genre and source prefixes are skipped without treating arbitrary later fields as titles', () => {
+  const tv = { name: 'Heart Signal S05E15 2026 1080p WEB-DL AAC 2.0 H.264-JKCT' }
+  assert.equal(describeRelease({ ...tv, smallDescr: '韩综 | 心脏信号5 /하트시그널 시즌5 | 第15集' }).title, '心脏信号5')
+  assert.equal(describeRelease({ ...tv, smallDescr: '剧情 | 导演 | 电影名称' }).title, 'Heart Signal')
+  const film = { name: 'Signal 2016 Amazon WEB-DL 1080p H.264 DDP-HDCTV' }
+  for (const smallDescr of ['韩剧：信号 시그널', 'Netflix源 信号 全16集', '信号 (全16集)', '[韩剧]【信号/Signal】']) {
+    const result = describeRelease({ ...film, smallDescr })
+    assert.equal(result.title, '信号')
+    assert.equal(result.year, '2016')
+    assert.equal(result.original, 'Signal')
+  }
+})
+
+test('standalone episode ranges and HD-prefixed resolutions do not leak into the original name', () => {
+  const pack = describeRelease({ name: 'Signal 2016 EP01-16 1080P WEB-DL x264 AAC-HQC' })
+  assert.equal(pack.episode, 'E01-E16')
+  assert.equal(pack.title, 'Signal')
+  assert.equal(pack.year, '2016')
+  const hd = describeRelease({ name: 'Signal 2016 HD720P X264 AAC-DYTT', smallDescr: '韩剧：TVN 信号시그널 （全16集） 韩语 简体字幕' })
+  assert.equal(hd.title, '信号')
+  assert.equal(hd.original, pack.title)
+  assert.equal(hd.year, pack.year)
+  assert.equal(hd.quality, '720p')
+  assert.equal(hd.episode, pack.episode)
+})
+
+test('a release group following a fullwidth pound sign remains identifiable', () => {
+  const result = describeRelease({ name:'Example.S01.1080p.BluRay.x265.AC3￡Team@Studio' })
+  assert.equal(result.team, 'Team@Studio')
+})

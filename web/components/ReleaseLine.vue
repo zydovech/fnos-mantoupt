@@ -1,93 +1,160 @@
 <script setup>
 import { computed } from 'vue'
-import { Copy, Download } from 'lucide-vue-next'
-import ReleaseStats from './ReleaseStats.vue'
+import { ArrowDown, ArrowUp, Check, Copy, Download } from 'lucide-vue-next'
 import TorrentDownload from './torrent-download.vue'
+import { releaseDate } from '../utils/torrent-display.js'
 
-const props = defineProps({ api:{type:Object,required:true}, item:{type:Object,required:true}, movie:Object, raw:Boolean })
-const emit = defineEmits(['open','copy'])
-const release = computed(() => props.item.release)
-const description = computed(() => {
-  const r = release.value
-  return [r.team && r.source, r.codec, r.audio].filter(Boolean).join(' · ')
+const props = defineProps({
+  api: { type:Object, required:true },
+  item: { type:Object, required:true },
+  loadPoster: { type:Function, required:true }
 })
+const emit = defineEmits(['open', 'copy'])
+const release = computed(() => props.item.release)
+const date = computed(() => releaseDate(props.item.createdDate || props.item.status.createdDate))
+const subtitle = computed(() => {
+  if (release.value.title !== props.item.name) return props.item.name
+  return props.item.shortDescription || (typeof props.item.category === 'string' ? props.item.category : '')
+})
+const quality = computed(() => release.value.quality || release.value.audio.split(' ')[0])
+let copiedAt = -Infinity
+
+function copy() {
+  copiedAt = performance.now()
+  emit('copy', props.item)
+}
+
+function open() {
+  if (performance.now() - copiedAt > 400) emit('open', props.item)
+}
 </script>
 
 <template>
-  <div class="edition" :class="{ raw }" @click="emit('open',item)" @longpress="emit('copy',item)">
-    <a href="#" class="version" :title="item.title" :aria-label="item.title" @click.prevent>
-      <span v-if="raw" class="filename">{{ item.title }}</span>
-      <template v-else>
-        <span class="format">
-          <strong v-if="release.episode" class="episode">{{ release.episode }}</strong>
-          <b v-if="release.quality" class="quality" :class="{uhd:['4K','8K'].includes(release.quality)}">{{ release.quality }}</b>
-          <strong>{{ release.team || release.source || (!release.episode && !release.quality ? item.title : '') }}</strong>
-          <b v-if="release.hdr && release.hdr !== 'SDR'" class="hdr">{{ release.hdr }}</b>
-          <b v-if="release.subtitles" class="sub">{{ release.subtitles }}</b>
-        </span>
-        <span class="specs">{{ description || item.title }}</span>
-      </template>
+  <article class="resource" @click="open">
+    <a href="#" class="name" :title="item.name" :aria-label="item.name" @click.prevent>
+      <span v-if="quality" class="format" :class="{ uhd: ['4K','8K'].includes(quality) }">
+        <strong>{{ quality }}</strong><small v-if="release.codec">{{ release.codec }}</small>
+      </span>
+      <div class="info">
+        <div class="headline">
+          <strong class="title">{{ release.title }}</strong>
+          <span v-if="release.episode" class="episode">{{ release.episode }}</span>
+          <span v-if="release.year" class="year">{{ release.year }}</span>
+          <span v-if="release.subtitles" class="subs">{{ release.subtitles }}</span>
+          <span v-if="item.offer" class="offer">{{ item.offer }}</span>
+          <span v-if="item.downloaded" class="done"><Check :size="13" />已下载</span>
+        </div>
+        <view v-if="subtitle" class="filename" @longpress="copy">{{ subtitle }}</view>
+      </div>
     </a>
-    <ReleaseStats class="line-stats" :item="item" />
-    <div class="actions">
-      <button class="copy" aria-label="复制名称" title="复制名称" @click.stop="emit('copy',item)"><Copy :size="16" /></button>
-      <TorrentDownload class="download" :api="api" :torrent="item" :movie="movie"><Download :size="17" /><span>下载</span></TorrentDownload>
+    <span class="team" :title="release.team">{{ release.team || '–' }}</span>
+    <div class="stats">
+      <span class="size">{{ item.formattedSize }}</span>
+      <span class="seeds" title="做种"><ArrowUp :size="14" />{{ item.status.seeders }}</span>
+      <span class="peers" title="下载中"><ArrowDown :size="14" />{{ item.status.leechers }}</span>
+      <span class="completed">{{ item.status.timesCompleted }}</span>
+      <time :title="item.createdDate">{{ date.day }}<small>{{ date.time }}</small></time>
     </div>
-  </div>
+    <div class="actions">
+      <button class="copy" title="复制种子名称" aria-label="复制种子名称" tabindex="0" role="button"
+        @click.stop="copy" @keydown.enter.prevent="copy" @keydown.space.prevent="copy"><Copy :size="16" /></button>
+      <TorrentDownload class="download" :torrent="item" :api="api" :load-poster="loadPoster">
+        <Download :size="16" /><span>下载</span>
+      </TorrentDownload>
+    </div>
+  </article>
 </template>
 
 <style scoped>
-.edition {
+.resource {
   display:grid;
-  grid-template-columns:minmax(0,1fr) auto auto;
+  grid-template-columns:var(--release-columns);
   align-items:center;
-  column-gap:22px;
-  padding:15px 0;
+  column-gap:var(--release-gap);
+  padding:14px 10px;
+  border-bottom:1px solid #ffffff10;
   cursor:pointer;
+  font-size:13px;
+  color:#bec4ce;
 }
-.edition+.edition,.raw { border-top:1px solid #ffffff0e; }
-.version { display:block; min-width:0; text-decoration:none; color:var(--ink); }
-.format,.actions,button { display:flex; align-items:center; }
-.format { gap:8px; font-size:15px; line-height:21px; flex-wrap:wrap; }
-.format strong { font-weight:560; overflow-wrap:anywhere; }
-.episode { color:#e1deee; font-variant-numeric:tabular-nums; }
-.quality,.hdr,.sub { font-weight:640; font-size:12px; line-height:19px; padding:0 6px; border-radius:5px; }
-.quality { background:#90b7ff1c; color:#a9c7f9; }
-.quality.uhd { background:#ffcc6c1a; color:#f5ce8a; }
-.sub { color:#c6d3dd; background:#c0e2ff12; }
-.hdr { color:#c7b6fb; background:#b599ff18; }
-.filename,.specs { display:block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
-.specs { margin-top:5px; font-size:13px; color:var(--muted); }
-.filename { font-size:15px; font-weight:520; }
-.actions { gap:8px; }
-button { justify-content:center; gap:6px; color:var(--muted); background:none; margin:0; padding:0; width:34px; height:34px; border:0; font-size:13px; line-height:1; }
-.download { width:80px; color:var(--accent); background:#ff915916; border-radius:10px; font-weight:570; }
-@media(hover:hover){
-  .edition:hover .version,.copy:hover { color:var(--accent); }
+.name,.headline,.actions,button,.seeds,.peers,.done { display:flex; align-items:center; }
+.name { gap:15px; min-width:0; color:var(--ink); text-decoration:none; }
+.format {
+  display:flex; flex-direction:column; justify-content:center; align-items:center;
+  width:56px; min-height:44px; border-radius:9px; flex:none;
+  background:#8fb6ff10; color:#aeccfd; line-height:1.4;
+}
+.format strong { max-width:100%; font-size:12px; font-weight:650; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.format small { color:#9daabc; font-size:10px; margin-top:1px; }
+.format.uhd { background:#f5c17312; color:#ffcf84; }
+.uhd small { color:#c6bba4; }
+.info { min-width:0; }
+.headline { gap:9px; flex-wrap:wrap; row-gap:4px; }
+.title { font-size:16px; line-height:1.4; font-weight:620; overflow-wrap:anywhere; }
+.episode { color:#ffb886; font-size:14px; font-weight:570; }
+.year { color:var(--muted); }
+.subs,.offer { border-radius:5px; font-weight:520; padding:1px 6px; line-height:17px; font-size:11px; }
+.offer { color:#6dd9b2; background:#53dbab14; }
+.subs { color:#c1cad8; background:#ffffff0e; }
+.done { font-size:12px; gap:2px; color:#9abeff; }
+.filename {
+  display:block; text-wrap:pretty; color:#a6adba; margin-top:5px; line-height:1.45;
+  font-size:13px; overflow-wrap:anywhere; -webkit-touch-callout:none;
+}
+.team { white-space:nowrap; text-overflow:ellipsis; overflow:hidden; font-weight:500; }
+.stats { display:contents; }
+.size { font-size:14px; color:#e9ecf1; font-weight:560; text-align:right; white-space:nowrap; }
+.seeds,.peers { gap:3px; justify-content:center; font-weight:500; }
+.seeds { color:#6ad6b1; }
+.peers { color:#abc3eb; }
+.completed,time { text-align:center; }
+time { line-height:1.45; font-size:12px; color:#b6becb; }
+time small { display:block; margin-top:2px; font-size:12px; color:#9098a8; }
+.actions { justify-content:flex-end; gap:9px; }
+button {
+  justify-content:center; gap:6px; color:var(--muted); background:none; margin:0;
+  padding:0; width:33px; height:34px; border:0; font-size:13px; line-height:1;
+}
+.download { width:76px; border-radius:10px; background:#ff915916; color:var(--accent); font-weight:560; }
+@media (hover:hover) {
+  .resource:hover { background:#ffffff04; }
+  .resource:hover .title,.copy:hover { color:var(--accent); }
   .download:hover { color:#21150e; background:var(--accent); }
 }
-@media(min-width:901px){
-  .line-stats { display:grid; grid-template-columns:72px 90px 56px 108px; justify-items:start; }
-  .line-stats :deep(.offer) { grid-column:2; }
-  .line-stats :deep(.done) { grid-column:3; }
-  .line-stats :deep(.peers) { grid-column:4; gap:14px; }
-  .line-stats :deep(.seeds) { min-width:42px; }
-}
-@media(max-width:900px){
-  .edition { grid-template-columns:minmax(0,1fr) auto; row-gap:8px; column-gap:10px; }
-  .actions { grid-column:2; grid-row:1/3; }
-  .line-stats { grid-area:2/1; }
-  .specs { white-space:normal; overflow-wrap:anywhere; }
-}
-@media(max-width:700px){
-  .edition { padding:15px 0; }
-  .actions .copy,.download span { display:none; }
+@media(max-width:1330px){ .team { display:none; } }
+@media(max-width:1160px){ .completed { display:none; } }
+@media(max-width:1010px){ time { display:none; } }
+@media(max-width:800px){
+  .resource {
+    padding:15px 0; grid-template-columns:minmax(0,1fr) 44px;
+    gap:8px 10px; font-size:12px; position:relative;
+  }
+  .name,.info { display:contents; }
+  .headline { grid-area:1/1; gap:5px 8px; }
+  .format { grid-area:1/1; align-self:start; margin-top:1px; max-width:50px; width:auto; min-height:0; justify-self:start; border-radius:5px; padding:2px 0; min-width:48px; }
+  .format strong { font-size:11px; }
+  .format+.info .headline { padding-left:56px; }
+  .format small,.year,.download span,.copy { display:none; }
+  .title { font-size:16px; }
+  .episode { font-size:13px; }
+  .offer,.subs { padding:1px 5px; }
+  .filename { grid-area:2/1; font-size:13px; margin:0; }
+  .stats { grid-area:3/1; display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+  .size { font-size:13px; }
+  time { display:block; margin-left:auto; font-size:11px; color:var(--muted); }
+  time small { display:none; }
+  .actions { grid-area:1/2/4/3; }
   .download { width:44px; height:44px; border-radius:50%; }
   .download svg { width:19px; height:19px; }
-  .download:active { background:#ff915932; }
-  .format { gap:5px 7px; font-size:14px; }
-  .quality,.hdr,.sub { font-size:11px; }
-  .filename { white-space:normal; line-height:1.48; font-size:14px; overflow-wrap:anywhere; }
-  .specs { font-size:12px; line-height:18px; }
+  .download:active { background:#ff915933; }
+}
+@media(max-width:375px){
+  .stats { gap:4px 8px; }
+  .headline { grid-column:1/-1; }
+  .actions { grid-row:2/4; }
+  .headline { gap:4px 6px; }
+  .title { font-size:15px; }
+  .episode { font-size:12px; }
+  .filename { font-size:12px; }
 }
 </style>

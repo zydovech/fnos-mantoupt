@@ -2,15 +2,25 @@
 import type PTAPI from '../utils/pt-api.js'
 import { downloads } from '../utils/download-flow.js'
 
+type Torrent = {
+  id: string | number
+  category: string
+  name: string
+  formattedSize: string
+  doubanLink?: string
+  imdbLink?: string
+}
+
 const props = defineProps<{
   api: PTAPI
-  torrent: { id: string | number, category: string, name: string, formattedSize: string }
+  torrent: Torrent
+  loadPoster?: (item: Torrent) => Promise<{ coverUrl?: string } | null>
   movie?: { translatedName?: string, coverUrl?: string, year?: string | number } | null
 }>()
 
 function choose() {
-  const { api, torrent, movie } = props
-  downloads.open(torrent, api.normalizeCategory(torrent.category), movie, () => api.downloadTorrent(torrent))
+  const { api, torrent, movie, loadPoster } = props
+  downloads.open(torrent, api.normalizeCategory(torrent.category), movie, () => api.downloadTorrent(torrent), loadPoster)
 }
 </script>
 

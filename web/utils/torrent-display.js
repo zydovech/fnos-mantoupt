@@ -54,3 +54,15 @@ export function formatETA(seconds) {
   if (hours) return `${hours}时${minutes}分`
   return minutes ? `${minutes}分${rest}秒` : `${rest}秒`
 }
+
+export function releaseDate(value) {
+  const stamp = String(value ?? '').trim()
+  const local = stamp.match(/^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2})(?::\d{2})?)?$/)
+  if (local) return { day:local[1], time:local[2] || '' }
+  const numeric = /^\d{10}(?:\d{3})?$/.test(stamp)
+  if (!numeric && !/^\d{4}-\d{2}-\d{2}T/.test(stamp)) return { day:'', time:'' }
+  const timestamp = numeric ? Number(stamp) : Date.parse(stamp)
+  if (!timestamp || timestamp < 0) return { day:'', time:'' }
+  const [day, time] = formatTime(timestamp).split(' ')
+  return { day, time:time.slice(0,5) }
+}

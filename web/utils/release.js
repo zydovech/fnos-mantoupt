@@ -1,7 +1,8 @@
-const resolution = /\b(4320p|8k|2160p|4k|1440p|1080[pi]|720[pi]|576[pi]|480[pi])\b/i
+const resolution = /\b(?:HD)?(4320p|8k|2160p|4k|1440p|1080[pi]|720[pi]|576[pi]|480[pi])\b/i
 const video = /\b(?:[hx][. ]?26[45]|HEVC|AVC|AV1|VC-1|MPEG-2|Xvid|VP[89]|AVS)\b\+?/i
-const source = /\b(?:(NF|Netflix|AMZN|ATVP|DSNP|HMAX|HULU|HBO|MAX|YOUKU|IQ|IQIYI|TX|BILI|MGTV|Hami|TVING|CR)[. ]+)?(WEB[. -]?DL|WEB[. -]?Rip|(?:UHD[. ]+)?Blu[. -]?Ray(?:[. ]+Remux)?|Remux|BDRip|HDTV|DVD(?:Rip)?)\b/i
+const source = /\b(?:(NF|Netflix|AMZN|Amazon|ATVP|DSNP|HMAX|HULU|HBO|MAX|YOUKU|IQ|IQIYI|TX|BILI|MGTV|Hami|TVING|CR)[. ]+)?(WEB[. -]?DL|WEB[. -]?Rip|(?:UHD[. ]+)?Blu[. -]?Ray(?:[. ]+Remux)?|Remux|BDRip|HDTV|DVD(?:Rip)?)\b/i
 const series = /\bS(?:eason[. ]+)?(\d{1,2})(?:[. ]?E(\d{1,4})(?:[-~]E?(\d{1,4}))?)?\b/i
+const episodeRange = /\bEP(\d{1,4})(?:[-~](?:EP)?(\d{1,4}))?\b/i
 const sound = /\b(E[. -]?AC-?3|DDP|DD\+|DD|AC-?3|AAC|TrueHD|DTS[. -]?HD[. -]?MA|DTS|FLAC|LPCM|PCM)(?:[. ]?([12567]\.[01]))?(?![a-z0-9])/i
 const videoFile = /\.(?:mkv|mp4|avi|m4v|ts|mov|webm|wmv|iso)$/i
 const nonVideo = /音乐|音樂|Music|软[件体]|軟[件體]|游戏|遊戲|漫画|漫畫|电子书|電子書|有声书|有聲書|写真|寫真/i
@@ -13,9 +14,14 @@ function field(value) {
 }
 
 function chineseTitle(description) {
-  const first = description.split(/[|｜/／\n]/, 1)[0].replace(/^【原盘首发】/, '').trim()
-  const title = first.replace(/\s+(?:第[\d一二三四五六七八九十]+季.*|全\d+集|(?:19|20)\d{2}年?)$/, '')
-    .replace(/^《(.+)》$/, '$1').trim()
+  const first = description
+    .replace(/^(?:豆瓣\s*\d+(?:\.\d+)?分|副标题\s+韩剧\s+[가-힣]+)\s*[/／]\s*/, '')
+    .replace(/^(?:【原盘首发】|\[韩剧\]【?|Netflix源\s+|(?:\d{4})?韩[剧综][：:|｜\s]+(?:TVN\s+)?)/i, '')
+    .split(/[|｜/／\n]/, 1)[0].trim()
+  const title = first
+    .replace(/[\s\[（(](?:第\s*[\d一二三四五六七八九十]+\s*季|全\s*\d+\s*集).*$/, '').trim()
+    .replace(/[\s（(]*[가-힣]+(?:\s*又名[:：].*|\s*[）)])?$/, '')
+    .replace(/\s+(?:19|20)\d{2}年?$/, '').replace(/^《(.+)》$/, '$1').trim()
   if (title.length > 12 && first === description && title === first) return ''
   if (!/[\u3400-\u9fff]/.test(title) || title.length > 32 || /[ぁ-ヿ【】[\]，,。；;：:…★<>]/.test(title)) return ''
   if (/导演|主演|编剧|简介|剧情|讲述|故事发生|^一[位名个]|^这是|本片|本剧|本资源|改编自|豆瓣|评分|字幕|中字|国语|配音|双语|高清|无损|首发|独家|限免|免费|转载|禁止|广告|下载|求种|推荐|欢迎|关注|支持正版|加群|首播|更新至|全\d+集|^第\d+[季集]|HDR|WEB-DL|\d{3,4}p/i.test(title)) return ''
@@ -25,14 +31,15 @@ function chineseTitle(description) {
 
 function episodeText(name, description) {
   const code = name.match(series)
+  const range = name.match(episodeRange)
   const season = description.match(/第\s*(\d+)\s*季/)
   const parts = description.match(/(?:全|第)\s*(\d+)(?:\s*[-~至]\s*(\d+))?\s*集/)
   const pad = number => number.padStart(2, '0')
   const seasonNumber = code?.[1] || season?.[1]
   const prefix = seasonNumber ? 'S' + pad(seasonNumber) : ''
   const complete = parts?.[0].startsWith('全')
-  const start = code?.[2] || (complete ? '1' : parts?.[1])
-  const end = code?.[2] ? code[3] : complete ? parts[1] : parts?.[2]
+  const explicit = code?.[2] ? code.slice(2) : range?.slice(1)
+  const [start, end] = explicit || (complete ? ['1', parts[1]] : parts?.slice(1) || [])
   if (!start) return prefix
   return prefix + 'E' + pad(start) + (end && end !== start ? '-E' + pad(end) : '')
 }
@@ -78,7 +85,7 @@ export function describeRelease(item = {}) {
   }
 
   const name = raw.replace(videoFile, '').replace(/_/g, ' ')
-  const boundary = Math.min(...[resolution, series, source, video].map(pattern => name.match(pattern)?.index ?? name.length))
+  const boundary = Math.min(...[resolution, series, episodeRange, source, video].map(pattern => name.match(pattern)?.index ?? name.length))
   const hasTechnicalName = boundary < name.length
   const isVideo = hasTechnicalName || /电影|電影|剧|劇|综艺|綜藝|动画|動畫|动漫|動漫|紀錄|纪录|演唱|运动/.test(item.category)
     || field(item.videoCodec) || field(item.standard) || videoFile.test(raw)
@@ -89,13 +96,14 @@ export function describeRelease(item = {}) {
   const dated = head.match(/^(.+?)[\s.(\[]+((?:19|20)\d{2})[)\]]?(?:[. ]+Complete)?$/i)
   const year = dated?.[2] || technical.match(/\b(?:19|20)\d{2}\b/)?.[0]
     || description.match(/(?:^|[|｜])\s*((?:19|20)\d{2})年?\s*(?:[|｜]|$)/)?.[1] || ''
-  const base = dated?.[1] || head
+  const translated = chineseTitle(description)
+  const base = (dated?.[1] || head).replace(/^\[([^\]]+)\][. ]+/, (prefix, label) => label === translated ? '' : prefix)
   const original = (base.includes(' ') ? base : base.replace(/\.+/g, ' ')).trim() || raw
-  const title = chineseTitle(description) || original
+  const title = translated || original
   const metadata = [technical, field(item.standard), labels, description].join(' ')
-  const size = metadata.replace(/\b4K[. ]Remaster(?:ed)?\b/gi, '').match(resolution)?.[0].toLowerCase()
+  const size = metadata.replace(/\b4K[. ]Remaster(?:ed)?\b/gi, '').match(resolution)?.[1].toLowerCase()
   const format = (technical + ' ' + field(item.videoCodec)).match(video)?.[0].toUpperCase() || ''
-  const releaseTeam = hasTechnicalName && name.match(/-([a-z][a-z0-9@]{1,24})$/i)?.[1]
+  const releaseTeam = hasTechnicalName && name.match(/[-￡]([a-z][a-z0-9@]{1,24})$/i)?.[1]
 
   return {
     title, original: original === title ? '' : original, year, episode: episodeText(name, description),

@@ -2,27 +2,29 @@
 import { computed, onMounted, onUnmounted, shallowRef } from 'vue'
 import { onReachBottom, onShow } from '@dcloudio/uni-app'
 import {
-  Search, X, History, Trash2, Rows3, Layers, ChevronDown,
+  Search, X, History, Trash2, ChevronDown, ArrowDown, ArrowUp,
   ArrowDownWideNarrow, ArrowUpWideNarrow
 } from 'lucide-vue-next'
 import Spotlight from '../../components/Spotlight.vue'
-import ResourceGroup from '../../components/ResourceGroup.vue'
 import ReleaseLine from '../../components/ReleaseLine.vue'
 import { describeRelease } from '../../utils/release.js'
-import { groupResources } from '../../utils/resource-groups.js'
 import { createPosterLoader } from '../../utils/poster.js'
 import PTAPI from '../../utils/pt-api.js'
 
 const api = new PTAPI()
 const loadPoster = createPosterLoader(api)
-const grouped = shallowRef(true)
 const categories = [
   ['normal', '全部'], ['movie', '电影'], ['tvshow', '电视剧'], ['anime', '动漫'],
   ['tvshow_han', '韩剧'], ['music', '音乐'], ['adult', '成人']
 ]
 const sortFields = [
-  ['CREATED_DATE', '创建时间'], ['NAME', '名称'], ['SIZE', '大小'],
+  ['CREATED_DATE', '发布时间'], ['NAME', '名称'], ['SIZE', '大小'],
   ['SEEDERS', '做种数'], ['LEECHERS', '下载数']
+]
+const columns = [
+  ['NAME', '种子名称', 'name'], ['', '发布组', 'team'], ['SIZE', '大小', 'size'],
+  ['SEEDERS', '做种', 'seeds'], ['LEECHERS', '下载中', 'peers'], ['', '完成', 'completed'],
+  ['CREATED_DATE', '发布时间', 'date'], ['', '操作', 'actions']
 ]
 const category = shallowRef('normal')
 const sort = shallowRef('CREATED_DATE')
@@ -41,7 +43,6 @@ const releases = computed(() => records.value.map(item => ({
   offer:discount(item.status),
   downloaded:api.checkTorrentDownloaded(item.id, item.size, history.value).downloaded
 })))
-const groups = computed(() => groupResources(releases.value))
 const queryBox = shallowRef(null)
 const categoryBar = shallowRef(null)
 const focused = shallowRef(false)
@@ -209,19 +210,21 @@ function discount({ discount, discountEndTime }) {
           </select>
           <ChevronDown :size="13" />
         </div>
-        <button class="layout" :aria-label="grouped ? '逐条显示文件名' : '按影片合并'" :title="grouped ? '逐条显示文件名' : '按影片合并'"
-          @click="grouped = !grouped">
-          <Rows3 v-if="grouped" :size="17" /><Layers v-else :size="17" />
-        </button>
       </div>
-      <div v-if="grouped" class="films">
-        <ResourceGroup v-for="group in groups" :key="group.key" :group="group"
-          :initially-open="Boolean(submitted) && groups.length === 1" :api="api" :load-poster="loadPoster"
+      <div v-if="releases.length" class="seed-list">
+        <div class="column-head">
+          <div v-for="[field,label,key] in columns" :key="key" :class="key">
+            <button v-if="field" role="button" :title="'按' + label + '排序'" tabindex="0" @click="orderBy(field)"
+              @keydown.enter.prevent="orderBy(field)" @keydown.space.prevent="orderBy(field)">
+              {{ label }}
+              <component v-if="field === sort" :is="descending ? ArrowDown : ArrowUp" :size="13" />
+            </button>
+            <span v-else>{{ label }}</span>
+          </div>
+        </div>
+        <ReleaseLine v-for="item in releases" :key="item.id" :item="item" :api="api" :load-poster="loadPoster"
           @open="openDetail" @copy="copyTitle" />
       </div>
-      <template v-else>
-        <ReleaseLine v-for="item in releases" :key="item.id" raw :item="item" :api="api" @open="openDetail" @copy="copyTitle" />
-      </template>
       <div v-if="loading" class="feedback">正在搜索…</div>
       <div v-else-if="error" class="feedback">
         {{ error }}<button @click="fetchPage">重试</button>
@@ -287,8 +290,45 @@ small { max-width:115px; color:var(--muted); font-size:12px; overflow:hidden; te
 .sort select { border:0; background:transparent; color:inherit; font-size:13px; appearance:none; padding-right:18px; }
 .sort svg:last-child { pointer-events:none; margin-left:-14px; }
 .sort a:hover,.sort select:hover { color:var(--ink); }
-.layout { width:32px; height:32px; margin-left:4px; }
-@media(hover:hover){ .layout:hover { background:var(--raised); } }
+.seed-list {
+  --release-gap:clamp(10px,1.26vw,24px);
+  --release-columns:minmax(0,1fr) minmax(110px,10%) 92px 62px 62px 62px 100px 118px;
+}
+.column-head {
+  position:sticky;
+  top:var(--nav-height);
+  z-index:1;
+  background:var(--bg);
+  display:grid;
+  grid-template-columns:var(--release-columns);
+  column-gap:var(--release-gap);
+  padding:0 10px;
+  align-items:center;
+  height:39px;
+  color:var(--muted);
+  font-size:12px;
+  text-align:center;
+  border-bottom:1px solid #ffffff0d;
+}
+.column-head button { width:100%; height:38px; font-size:12px; gap:3px; }
+.column-head button svg { color:var(--accent); }
+.column-head .name button { justify-content:flex-start; }
+.column-head .team { text-align:left; }
+.column-head .size button { justify-content:flex-end; }
+.column-head .actions { text-align:right; padding-right:26px; }
+@media(max-width:1330px) {
+  .seed-list { --release-columns:minmax(0,1fr) 85px 58px 58px 58px 92px 118px; }
+  .column-head .team { display:none; }
+}
+@media(max-width:1160px) {
+  .seed-list { --release-gap:10px; --release-columns:minmax(0,1fr) 85px 54px 54px 90px 118px; }
+  .column-head .completed { display:none; }
+}
+@media(max-width:1010px) {
+  .seed-list { --release-columns:minmax(0,1fr) 85px 54px 54px 118px; }
+  .column-head .date { display:none; }
+}
+@media(max-width:800px) { .column-head { display:none; } }
 .feedback { gap:14px; justify-content:center; flex-direction:column; min-height:130px; color:var(--muted); }
 .feedback button,.next { color:var(--accent); background:var(--surface); padding:10px 18px; }
 .next { margin:18px auto; }
@@ -354,7 +394,6 @@ small { max-width:115px; color:var(--muted); font-size:12px; overflow:hidden; te
   .filters a[aria-current]::after{content:"";position:absolute;bottom:0;height:3px;width:20px;background:currentColor;border-radius:2px}
   .sort a{padding:0 8px;height:44px}
   .sort select{height:44px}
-  .layout{width:42px;height:44px;margin:0 -9px 0 -4px}
   .feedback{font-size:14px;text-align:center;min-height:34vh}
   .feedback button,.next{min-height:44px}
 }

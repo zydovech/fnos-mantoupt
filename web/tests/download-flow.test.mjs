@@ -118,3 +118,88 @@ test('viewing a successful download selects the newest task before the downloads
   assert.deepEqual(visits, [{ url: '/pages/download/download', newest: true }])
   assert.equal(flow.added.value, null)
 })
+
+const series = { ...item, id: '21', category: '影剧/综艺/HD', doubanLink: 'https://movie.douban.com/subject/1234567/' }
+
+test('opening a list release immediately shows its edition and late metadata supplies only the artwork', async t => {
+  const flow = createDownloadFlow()
+  const poster = Promise.withResolvers()
+  const load = t.mock.fn(() => poster.promise)
+  const send = t.mock.fn(async () => ({ success: true }))
+  const opened = flow.open(series, 'Series', null, send, load)
+  const displayed = flow.selection.value
+  assert.equal(displayed.title, series.release.title)
+  assert.equal(displayed.year, series.release.year)
+  assert.equal(displayed.name, series.name)
+  assert.ok(!displayed.poster)
+  assert.equal(flow.pending.value, false)
+
+  poster.resolve(movie)
+  await opened
+  assert.equal(load.mock.callCount(), 1)
+  assert.equal(load.mock.calls[0].arguments[0].doubanLink, series.doubanLink)
+  assert.equal(flow.selection.value.poster, movie.coverUrl)
+  assert.equal(flow.selection.value.title, series.release.title)
+  assert.equal(flow.selection.value.year, series.release.year)
+  assert.equal(flow.selection.value.name, series.name)
+  assert.deepEqual(flow.selection.value.release, series.release)
+  assert.equal(send.mock.callCount(), 0)
+})
+
+test('a cancelled poster lookup cannot change the artwork of a reopened release', async () => {
+  const flow = createDownloadFlow()
+  const first = Promise.withResolvers()
+  const original = flow.open(series, 'Series', null, null, () => first.promise)
+  flow.cancel()
+  const replacement = { coverUrl: 'https://images.test/new' }
+  await flow.open(series, 'Series', null, null, async () => replacement)
+  first.resolve(movie)
+  await original
+  assert.equal(flow.selection.value.poster, replacement.coverUrl)
+})
+
+test('an IMDb lookup never delays confirmation or reopens a submitted download', async t => {
+  const flow = createDownloadFlow()
+  const anime = { ...item, category: '動漫', imdbLink: 'tt1234567' }
+  const poster = Promise.withResolvers()
+  const load = t.mock.fn(() => poster.promise)
+  const send = t.mock.fn(async () => ({ success: true }))
+  const opened = flow.open(anime, 'Anime', null, send, load)
+  await flow.confirm()
+  assert.equal(send.mock.callCount(), 1)
+  assert.equal(flow.added.value.title, anime.release.title)
+  assert.equal(load.mock.callCount(), 1)
+  assert.equal(load.mock.calls[0].arguments[0].imdbLink, anime.imdbLink)
+  poster.resolve(movie)
+  await opened
+  assert.equal(flow.selection.value, null)
+  assert.equal(flow.added.value.title, anime.release.title)
+  assert.equal(send.mock.callCount(), 1)
+})
+
+test('existing detail artwork, non-video releases and releases with no link skip lookup', async t => {
+  const flow = createDownloadFlow()
+  const load = t.mock.fn(async () => movie)
+  const detail = { ...movie, coverUrl: 'https://images.test/detail' }
+  await flow.open(series, 'Series', detail, null, load)
+  assert.equal(flow.selection.value.poster, detail.coverUrl)
+  assert.equal(flow.selection.value.title, detail.translatedName)
+  flow.cancel()
+  await flow.open({ ...series, category: '音乐' }, 'Music', null, null, load)
+  flow.cancel()
+  await flow.open({ ...item, category: '电影/HD' }, 'Movies', null, null, load)
+  assert.equal(load.mock.callCount(), 0)
+})
+
+test('a failed poster lookup leaves the selected download ready to submit', async t => {
+  const flow = createDownloadFlow()
+  const send = t.mock.fn(async () => ({ success: true }))
+  const load = t.mock.fn(async () => { throw new Error('Poster unavailable') })
+  await flow.open({ ...series, category: '电影/HD' }, 'Movies', null, send, load)
+  assert.equal(load.mock.callCount(), 1)
+  assert.equal(flow.error.value, '')
+  assert.equal(send.mock.callCount(), 0)
+  await flow.confirm()
+  assert.equal(send.mock.callCount(), 1)
+  assert.equal(flow.added.value.title, series.release.title)
+})
