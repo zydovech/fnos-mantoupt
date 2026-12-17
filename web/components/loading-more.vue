@@ -33,7 +33,7 @@ export default {
 .no-more {
 	text-align: center;
 	padding: 40rpx;
-	color: #999999;
+	color: var(--muted);
 	font-size: 28rpx;
 }
 </style>

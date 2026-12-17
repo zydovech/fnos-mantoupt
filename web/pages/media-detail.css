@@ -21,7 +21,8 @@
   width: 74%;
   opacity: .75;
   pointer-events: none;
-  mask-image: linear-gradient(to right, transparent, #0003 30%, #000 76%);
+  -webkit-mask-image: linear-gradient(to right, transparent 34%, #0002 70%, #000 98%);
+  mask-image: linear-gradient(to right, transparent 34%, #0002 70%, #000 98%);
 }
 .media-view .movie-header::after {
   content: '';
@@ -31,10 +32,12 @@
   background: linear-gradient(to bottom, var(--bg), transparent 26%, transparent 64%, var(--bg));
   pointer-events: none;
 }
-.media-view .movie-info { max-width: 55%; text-shadow: 0 1px 6px #0a0b10; }
-.media-view .movie-original { font-size: 14px; color: #c5cbd6; }
-.media-view .movie-header .date-info { color: #d9dde6; }
-.media-view .movie-header .item-stats,.media-view .movie-header .movie-runtime { color: #c5cbd6; }
+.media-view .movie-info { max-width: 55%; }
+.media-view .movie-original { font-size: 14px; }
+.media-view .movie-header :is(.movie-original, .date-info, .item-stats, .movie-runtime) {
+  color: color-mix(in srgb, var(--muted) 70%, var(--ink));
+}
+.media-view .movie-poster { box-shadow: var(--shadow); outline: 1px solid #1b2b4214; outline-offset: -1px; }
 .media-view :is(.loading, .loading-container, .error, .error-container) {
   display: flex;
   align-items: center;
@@ -95,13 +98,13 @@
   gap: 5px 14px;
   color: var(--muted);
 }
-.media-view :is(.genre-tag, .episode-number) { color: #d8dde6; background: var(--raised); padding: 2px 7px; font-size: 12px; border-radius: 4px; }
+.media-view :is(.genre-tag, .episode-number) { color: var(--blue); background: var(--raised); padding: 2px 7px; font-size: 12px; border-radius: 4px; }
 .media-view .item-genres { gap: 6px; }
 .media-view :is(.rating-overlay, .work-rating, .item-rating-overlay, .recommendation-rating-overlay, .episode-badge, .episode-number-badge, .episode-status-badge, .video-type-badge) {
   position: absolute;
   bottom: 5px;
   left: 5px;
-  background: rgb(17 24 39 / 74%);
+  background: rgb(21 37 57 / 86%);
   color: white;
   font-size: 12px;
   padding: 1px 6px;
@@ -110,8 +113,8 @@
 }
 .media-view :is(.rating-overlay, .work-rating, .item-rating-overlay, .recommendation-rating-overlay) { color: #ffda78; font-weight: 600; }
 .media-view .episode-status-badge { left: auto; right: 5px; }
-.media-view .status-badge-today { background: var(--accent); color: #24140b; }
-.media-view .status-badge-upcoming { background: #197e66; }
+.media-view .status-badge-today { background: var(--action); color: white; }
+.media-view .status-badge-upcoming { background: var(--good); }
 .media-view :is(.section, .episodes-section, .items-section) { border-top: 1px solid var(--line); padding: 20px 0 23px; min-width: 0; }
 .media-view .section-title { display: inline-block; font-size: 17px; font-weight: 600; margin-bottom: 14px; }
 .media-view .section-subtitle { display: inline-block; font-size: 12px; margin: 0 0 10px 10px; color: var(--muted); }
@@ -119,7 +122,7 @@
   display: block;
   user-select: text;
   white-space: pre-line;
-  color: #c2c7d1;
+  color: color-mix(in srgb, var(--ink) 70%, var(--muted));
   line-height: 1.8;
 }
 .media-view :is(.production-info, .person-details) { display: grid; gap: 9px 20px; }
@@ -150,7 +153,7 @@
 .media-view :is(.episode-still, .still-image, .still-thumbnail, .video-thumbnail) { width: 100%; height: auto; aspect-ratio: 16 / 9; display: block; background: var(--surface); border-radius: 8px; }
 .media-view :is(.video-item, .image-item) { width: 192px; }
 .media-view .video-play-overlay { position: absolute; inset: 0; display: grid; place-items: center; }
-.media-view .video-play-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: rgb(17 24 39 / 65%); }
+.media-view .video-play-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: rgb(21 37 57 / 78%); }
 .media-view .video-play-icon::before { content: ''; border-left: 11px solid white; border-block: 7px solid transparent; margin-left: 3px; }
 .media-view :is(.episode-stats, .episode-info-card .episode-meta) { margin-bottom: 12px; }
 .media-view .stat-number { margin-right: 4px; color: var(--accent); font-weight: 600; }
@@ -181,7 +184,7 @@
 .media-view .items-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 18px 15px; }
 .media-view .items-grid .item-card { width: auto; }
 .media-view :is(.webview-tips, .video-info) { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 16px 0; }
-.media-view :is(.video-element, .trailer) { width: 100%; display: block; height: auto; aspect-ratio: 16/9; max-height: calc(100dvh - 174px); border: 0; background: #101217; border-radius: 8px; }
+.media-view :is(.video-element, .trailer) { width: 100%; display: block; height: auto; aspect-ratio: 16/9; max-height: calc(100dvh - 174px); border: 0; background: var(--raised); border-radius: 8px; }
 .media-view .native-player { padding-top: 16px; }
 .media-view .native-player .video-info { font-size: 16px; font-weight: 600; }
 @media (max-width: 700px) {
@@ -197,12 +200,11 @@
     width: 100%;
     height: var(--backdrop-height);
     opacity: .95;
-    -webkit-mask-image: linear-gradient(#000 18%, #0006 58%, transparent 100%);
-    mask-image: linear-gradient(#000 18%, #0006 58%, transparent 100%);
+    -webkit-mask-image: linear-gradient(#000 12%, #0002 46%, transparent 67%);
+    mask-image: linear-gradient(#000 12%, #0002 46%, transparent 67%);
   }
   .media-view .movie-header::after { background: none; }
   .media-view :is(.movie-poster-container, .season-poster-container, .person-photo-container) { width: var(--poster-width); }
-  .media-view .movie-poster { box-shadow: 0 4px 16px #0004; outline: 1px solid #ffffff17; outline-offset: -1px; }
   .media-view :is(.movie-info, .person-info, .season-info) { max-width: none; gap: 6px; }
   .media-view :is(.movie-title, .person-name, .season-info-card .season-name, .episode-info-card .episode-title, .list-title) {
     font-size: clamp(21px, 5.8vw, 25px);

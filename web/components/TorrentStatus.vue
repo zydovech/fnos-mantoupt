@@ -11,9 +11,9 @@ const status = computed(() => {
     return { icon: ArrowUpCircle, label: '做种中', color: 'var(--good)' }
   }
   if (state === 'downloading' || state === 'forcedDL') return { icon: ArrowDownCircle, label: '下载中', color: 'var(--accent)' }
-  if (state === 'stalledDL') return { icon: Clock3, label: '下载停滞', color: '#efc46e' }
+  if (state === 'stalledDL') return { icon: Clock3, label: '下载停滞', color: '#895604' }
   if (/^queued/.test(state)) return { icon: Clock3, label: '排队中', color: 'var(--muted)' }
-  if (state === 'error' || state === 'missingFiles') return { icon: CircleAlert, label: torrentStatus(state), color: '#ff8886' }
+  if (state === 'error' || state === 'missingFiles') return { icon: CircleAlert, label: torrentStatus(state), color: 'var(--danger)' }
   if (/metaDL/i.test(state)) return { icon: LoaderCircle, label: '元数据', color: 'var(--accent)' }
   return { icon: LoaderCircle, label: torrentStatus(state), color: 'var(--muted)' }
 })

@@ -1,6 +1,6 @@
 {
   "name": "fnos-mantoupt",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "description": "馒头 PT 飞牛应用",
   "scripts": {
     "build": "UNI_INPUT_DIR=. uni build -p h5",

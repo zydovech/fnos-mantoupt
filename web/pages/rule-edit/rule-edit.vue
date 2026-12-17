@@ -288,6 +288,7 @@ async function saveRule() {
   cursor: pointer;
   &::after { border: none; }
   &:hover { color: var(--ink); }
+  &[disabled] { opacity: .65; cursor: default; }
 }
 .track, .tick { box-sizing: border-box; flex-shrink: 0; }
 .track {
@@ -301,8 +302,8 @@ async function saveRule() {
   &::after { content: ''; width: 14px; height: 14px; border-radius: 50%; background: var(--muted); }
   &.active {
     justify-content: flex-end;
-    background: var(--accent);
-    &::after { background: #24140b; }
+    background: var(--action);
+    &::after { background: var(--surface); }
   }
 }
 .tick {
@@ -310,10 +311,10 @@ async function saveRule() {
   place-items: center;
   width: 15px;
   height: 15px;
-  border: 1px solid color-mix(in srgb, var(--muted) 55%, transparent);
+  border: 1px solid color-mix(in srgb, var(--muted) 75%, var(--surface));
   border-radius: 4px;
-  color: #24140b;
-  &.active { background: var(--accent); border-color: var(--accent); }
+  color: var(--surface);
+  &.active { background: var(--action); border-color: var(--action); }
 }
 .feed-choices { padding-top: 8px; }
 .feed-choice {

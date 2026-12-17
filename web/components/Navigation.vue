@@ -107,8 +107,8 @@ onUnmounted(() => {
       <i :class="{ online:connected, offline:connected === false }"></i>
       <span class="client">qBittorrent</span>
       <template v-if="stats">
-        <span class="speed"><ArrowDown color="var(--good)" :size="14" />{{ formatSpeed(stats.dl_info_speed) }}</span>
-        <span class="speed"><ArrowUp color="var(--accent)" :size="14" />{{ formatSpeed(stats.up_info_speed) }}</span>
+        <span class="speed"><ArrowDown color="var(--accent)" :size="14" />{{ formatSpeed(stats.dl_info_speed) }}</span>
+        <span class="speed"><ArrowUp color="var(--good)" :size="14" />{{ formatSpeed(stats.up_info_speed) }}</span>
       </template>
       <span v-else class="speed">{{ connected === false ? '连接失败' : '正在连接' }}</span>
     </a>
@@ -118,8 +118,8 @@ onUnmounted(() => {
       <div v-if="page === 'download'" class="rates" :title="connected ? '已连接 qBittorrent' : '正在连接'">
         <i :class="{ online:connected, offline:connected === false }"></i>
         <template v-if="stats">
-          <span><ArrowDown color="var(--good)" :size="15" />{{ formatSpeed(stats.dl_info_speed) }}</span>
-          <span><ArrowUp color="var(--accent)" :size="15" />{{ formatSpeed(stats.up_info_speed) }}</span>
+          <span><ArrowDown color="var(--accent)" :size="15" />{{ formatSpeed(stats.dl_info_speed) }}</span>
+          <span><ArrowUp color="var(--good)" :size="15" />{{ formatSpeed(stats.up_info_speed) }}</span>
         </template>
         <span v-else>{{ connected === false ? 'qBittorrent 连接失败' : '连接 qBittorrent' }}</span>
       </div>
@@ -145,12 +145,12 @@ onUnmounted(() => {
   align-items:center;
   padding:0 var(--gutter);
   height:var(--nav-height);
-  background:rgba(17,19,23,.95);
+  background:var(--bar);
   backdrop-filter:blur(20px);
-  border-bottom:1px solid #ffffff0f;
+  border-bottom:1px solid var(--line);
 }
 a,nav,.group,.speed { display:flex; align-items:center; }
-a { color:#b0b4be; text-decoration:none; white-space:nowrap; transition:color .16s; }
+a { color:var(--muted); text-decoration:none; white-space:nowrap; transition:color .16s; }
 a:hover,a[aria-expanded=true] { color:var(--ink); }
 .brand { color:var(--ink); font-size:18px; font-weight:690; margin-right:clamp(30px,4.2vw,68px); gap:10px; }
 .brand img { display:block; }
@@ -160,16 +160,16 @@ nav { gap:clamp(24px,3vw,46px); }
 .tab[aria-current]::after,.tab.selected::after { content:''; position:absolute; height:3px; border-radius:4px 4px 0 0; bottom:0; left:12%; right:12%; background:var(--accent); }
 .group { position:relative; }
 .group .tab { gap:4px; }
-.dropdown { position:absolute; top:calc(100% - 6px); left:-16px; padding:6px; background:#21242bf7; border:1px solid #ffffff15; box-shadow:0 10px 40px #0007; border-radius:12px; min-width:128px; }
-.dropdown a { padding:9px 12px; border-radius:7px; gap:10px; color:#dce0e7; }
-.dropdown a:hover { background:#ffffff0d; }
+.dropdown { position:absolute; top:calc(100% - 6px); left:-16px; padding:6px; background:var(--surface); border:1px solid var(--line); box-shadow:var(--shadow); border-radius:12px; min-width:128px; }
+.dropdown a { padding:9px 12px; border-radius:7px; gap:10px; color:var(--ink); }
+.dropdown a:hover { background:var(--bg); }
 .shade { bottom:0; z-index:39; }
 .connection { margin-left:auto; font-size:12px; color:var(--muted); }
 .connection i,.rates i { width:6px; height:6px; border-radius:50%; background:currentColor; }
-.connection i.online { color:var(--good); box-shadow:0 0 8px #50d6ad66; }
-.connection i.offline { color:#ff8886; }
+.connection i.online { color:var(--good); box-shadow:0 0 8px #08765944; }
+.connection i.offline { color:var(--danger); }
 .client { margin-left:7px; font-weight:500; }
-.speed { margin-left:16px; color:#c8cdd7; gap:4px; }
+.speed { margin-left:16px; color:var(--ink); gap:4px; }
 .client+.speed { border-left:1px solid var(--line); padding-left:16px; }
 .backbar { top:var(--nav-height); height:40px; z-index:32; }
 .backbar a { gap:4px; font-size:13px; }
@@ -190,13 +190,13 @@ nav { gap:clamp(24px,3vw,46px); }
     right:0;
     z-index:40;
     padding:var(--safe-top) var(--gutter) 0;
-    background:rgba(17,19,23,.93);
+    background:var(--bar);
     -webkit-backdrop-filter: blur(22px) saturate(150%);
     backdrop-filter: blur(22px) saturate(150%);
   }
   .phone-head,.backbar { top:0; height:var(--nav-height); padding-right:var(--menu-space); }
   .rates,.rates span { display:flex; gap:4px; align-items:center; }
-  .rates { gap:14px; font-size:12px; font-weight:500; color:#bfc6d1; white-space:nowrap; }
+  .rates { gap:14px; font-size:12px; font-weight:500; color:var(--ink); white-space:nowrap; }
   .secondary { gap:16px; overflow-x:auto; scrollbar-width:none; }
   .secondary a { font-size:14px; font-weight:520; min-height:44px; }
   .secondary a[aria-current] { color:var(--ink); font-size:18px; font-weight:680; }
@@ -206,14 +206,14 @@ nav { gap:clamp(24px,3vw,46px); }
   .bottom-tabs {
     bottom:0;
     height:var(--bottom-tabs);
-    background:rgba(23,25,30,.95);
+    background:var(--bar);
     padding:0 6px max(6px,var(--safe-bottom));
     justify-content:space-between;
     gap:0;
-    border-top:1px solid #ffffff12;
+    border-top:1px solid var(--line);
   }
   :global(.is-typing .bottom-tabs) { display:none; }
-  .bottom-tabs a { flex:1; justify-content:center; flex-direction:column; gap:3px; font-size:11px; line-height:14px; height:100%; color:#969ca9; font-weight:500; }
+  .bottom-tabs a { flex:1; justify-content:center; flex-direction:column; gap:3px; font-size:11px; line-height:14px; height:100%; color:var(--muted); font-weight:500; }
   .bottom-tabs a[aria-current] { color:var(--accent); font-weight:630; }
   .bottom-tabs a:active { transform:scale(.95); }
 }

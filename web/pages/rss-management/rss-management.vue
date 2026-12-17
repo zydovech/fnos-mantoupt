@@ -91,7 +91,7 @@ async function updateFeed(feed, remove = false) {
       title: '删除订阅',
       content: '确定要删除「' + feed.name + '」吗？',
       confirmText: '删除',
-      confirmColor: '#cc3942'
+      confirmColor: '#b5353f'
     })
     if (!confirm) return
   }
@@ -220,7 +220,7 @@ async function updateFeed(feed, remove = false) {
   flex: none;
   height: 34px;
   width: 34px;
-  background: color-mix(in srgb, var(--accent) 11%, var(--surface));
+  background: var(--tint);
   color: var(--accent);
   border-radius: 10px;
 }

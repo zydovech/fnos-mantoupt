@@ -50,7 +50,7 @@ const emit = defineEmits(['download'])
   display: grid;
   place-items: center;
   border-radius: 8px;
-  color: var(--accent);
+  color: var(--blue);
   background: var(--raised);
 }
 .article-data { min-width: 0; flex: 1; overflow-wrap: anywhere; }
@@ -79,13 +79,13 @@ const emit = defineEmits(['download'])
   flex-shrink: 0;
   margin: 0;
   color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  background: var(--tint);
   padding: 0 12px;
   cursor: pointer;
 }
 .sub-btn::after { border: none; }
-.sub-btn:hover { background: var(--accent); color: #24140b; }
-.sub-btn[disabled] { opacity: .5; pointer-events: none; }
+.sub-btn:hover { background: var(--action); color: var(--surface); }
+.sub-btn[disabled] { background: var(--raised); color: var(--muted); pointer-events: none; }
 @media (max-width: 700px) {
   .article-row {
     display: grid;
@@ -133,6 +133,6 @@ const emit = defineEmits(['download'])
     touch-action: manipulation;
   }
   .sub-btn :deep(svg) { width: 17px; height: 17px; }
-  .sub-btn:active { background: var(--accent); color: #24140b; }
+  .sub-btn:active { background: var(--action); color: var(--surface); }
 }
 </style>

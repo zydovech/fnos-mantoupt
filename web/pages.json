@@ -111,7 +111,7 @@
   ],
   "globalStyle": {
     "navigationStyle": "custom",
-    "backgroundColor": "#111317",
+    "backgroundColor": "#eef3f8",
     "navigationBarTitleText": "馒头 PT"
   },
   "tabBar": {

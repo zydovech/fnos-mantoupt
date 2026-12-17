@@ -219,6 +219,7 @@ function addRule() {
   align-self: center;
   width: 100%;
   background: var(--surface);
+  box-shadow: var(--shadow);
 }
 .pt-art img,.pt-face img { width: 100%; height: 100%; object-fit: cover; object-position: center 35%; }
 .pt-file {
@@ -237,15 +238,15 @@ function addRule() {
 .pt-caption { align-self: end; }
 .pt-kicker { gap: 9px; color: var(--muted); font-size: 13px; margin-bottom: 7px; flex-wrap: wrap; }
 .pt-kicker span:first-child { color: var(--accent); font-weight: 550; }
-.pt-kicker span + span::before { content: '·'; margin-right: 9px; color: #6a7280; }
+.pt-kicker span + span::before { content: '·'; margin-right: 9px; color: var(--muted); }
 .pt-title { user-select: text; font-size: clamp(21px,2.4vw,30px); line-height: 1.32; font-weight: 650; }
 .pt-filename,.pt-small { user-select: text; font-size: 13px; margin-top: 6px; color: var(--muted); line-height: 1.55; }
-.pt-filename { color: #c5cbd6; font-size: 14px; }
+.pt-filename { color: color-mix(in srgb, var(--ink) 70%, var(--muted)); font-size: 14px; }
 .pt-facts { flex-wrap: wrap; gap: 8px 17px; margin-top: 14px; font-size: 13px; }
 .pt-facts span { gap: 3px; }
-.pt-quality { color: #dce0e8; background: var(--raised); font-size: 12px; padding: 2px 7px; border-radius: 4px; }
+.pt-quality { color: var(--blue); background: var(--raised); font-size: 12px; padding: 2px 7px; border-radius: 4px; }
 .pt-seeds { color: var(--good); }
-.pt-score { color: #ffd16e; }
+.pt-score { color: var(--accent); }
 .pt-mobile-action { display: none; }
 .pt-commands { align-self: start; flex-wrap: wrap; gap: 9px; }
 .pt-details .pt-button {
@@ -264,10 +265,10 @@ function addRule() {
   line-height: 1.4;
   cursor: pointer;
 }
-.pt-details .pt-button:hover { background: var(--raised); border-color: #494f5b; }
-.pt-details .pt-button[aria-pressed=true] { color: #ffd16e; }
-.pt-details .pt-primary { background: var(--accent); border-color: transparent; color: #24140b; font-weight: 600; }
-.pt-details .pt-primary:hover { background: #ffa378; border-color: transparent; }
+.pt-details .pt-button:hover { background: var(--raised); border-color: color-mix(in srgb, var(--line) 60%, var(--muted)); }
+.pt-details .pt-button[aria-pressed=true] { color: var(--accent); background: var(--tint); }
+.pt-details .pt-primary { background: var(--action); border-color: transparent; color: white; font-weight: 600; }
+.pt-details .pt-primary:hover { background: var(--accent); border-color: transparent; }
 .pt-section { padding: 20px 0 24px; border-top: 1px solid var(--line); }
 .pt-label { font-size: 17px; font-weight: 600; margin-bottom: 16px; }
 .pt-properties,.pt-credits { display: grid; gap: 16px 24px; grid-template-columns: repeat(auto-fit,minmax(min(100%,226px),1fr)); }
@@ -288,7 +289,7 @@ function addRule() {
 }
 .pt-face img { position: absolute; inset: 0; }
 .pt-role { font-size: 12px; margin-top: 2px; }
-.pt-description { line-height: 1.85; white-space: pre-line; color: #c5cbd6; user-select: text; }
+.pt-description { line-height: 1.85; white-space: pre-line; color: color-mix(in srgb, var(--ink) 70%, var(--muted)); user-select: text; }
 @media (max-width: 740px) {
   .pt-overview { grid-template-columns: 102px minmax(0,1fr); gap: 18px; }
   .pt-commands { grid-column: 1 / -1; gap: 8px; }
@@ -327,8 +328,9 @@ function addRule() {
     grid-template-columns: repeat(3,clamp(48px,14vw,72px)) minmax(0,1fr);
     gap: clamp(4px,1.6vw,12px);
     padding: 9px var(--gutter) calc(9px + var(--safe-bottom, 0px));
-    background: var(--bg);
+    background: var(--surface);
     border-top: 1px solid var(--line);
+    box-shadow: 0 -4px 16px #243b580a;
   }
   .pt-details .pt-button { height: 46px; padding: 0 4px; touch-action: manipulation; }
   .pt-commands .pt-button:not(.pt-primary) {
@@ -344,7 +346,8 @@ function addRule() {
   .pt-mobile-action { display: inline; }
   .pt-button :deep(svg) { width: 20px; height: 20px; }
   .pt-commands .pt-primary { order: 1; font-size: 15px; border-radius: 12px; }
-  .pt-commands .pt-button:active { opacity: .72; }
+  .pt-commands .pt-button:active { background: var(--raised); }
+  .pt-commands .pt-primary:active { background: var(--accent); }
   .pt-section { padding: 18px 0; }
   .pt-label { margin-bottom: 13px; }
   .pt-properties { grid-template-columns: repeat(auto-fit,minmax(130px,1fr)); gap: 16px; }

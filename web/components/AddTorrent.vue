@@ -103,12 +103,12 @@ async function submit() {
   border: 1px solid var(--line);
   border-radius: 23px;
   color: var(--ink);
-  color-scheme: dark;
+  color-scheme: light;
   font: inherit;
   font-size: 14px;
-  box-shadow: 0 16px 60px #0006;
+  box-shadow: var(--shadow);
 }
-.new-torrent::backdrop { background: #030508a8; backdrop-filter: blur(4px); }
+.new-torrent::backdrop { background: var(--scrim, #20355055); backdrop-filter: blur(4px); }
 section { padding: 20px 24px 24px; }
 header, footer, .form-error { display: flex; align-items: center; gap: 10px; }
 header h2 { font-size: 19px; font-weight: 600; margin: 0; }
@@ -130,18 +130,18 @@ footer { justify-content: flex-end; margin-top: 26px; }
   color: var(--ink);
 }
 .new-torrent button::after { border: 0; }
-.new-torrent .close { margin-left: auto; width: 32px; height: 32px; padding: 0; color: #e3e6ed; background: #ffffff11; border-radius: 50%; }
-.new-torrent .close:hover { color: var(--ink); background: var(--raised); }
+.new-torrent .close { margin-left: auto; width: 32px; height: 32px; padding: 0; color: var(--muted); background: var(--bg); border-radius: 50%; }
+.new-torrent .close:not([disabled]):hover { color: var(--ink); background: var(--raised); }
 .new-torrent .submit {
-  width:100%; height:48px; gap:8px; background:var(--accent); color:#271308;
+  width:100%; height:48px; gap:8px; background:var(--action); color:#fff;
   border-radius:14px; font-size:16px; font-weight:640;
 }
 .spinner { animation:spin 1s linear infinite; }
 @keyframes spin { to { transform:rotate(360deg); } }
 .category-row .field-label { display:flex; align-items:center; gap:9px; }
 .category-row .field-label svg { color:var(--muted); }
-.new-torrent button:not([disabled]):hover { filter: brightness(1.1); }
-.new-torrent button[disabled] { color:#aab0bb; background:#30343b; cursor:default; }
+.new-torrent .submit:not([disabled]):hover { background: var(--accent); }
+.new-torrent button[disabled] { color:var(--muted); background:var(--raised); cursor:default; }
 .new-torrent button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .field-label { margin: 20px 0 8px; font-size: 13px; font-weight: 500; }
 .url, select {
@@ -162,7 +162,7 @@ footer { justify-content: flex-end; margin-top: 26px; }
 select { height: 38px; padding: 0 32px 0 12px; appearance: none; cursor: pointer; }
 .category-field svg { position: absolute; top: 12px; right: 12px; color: var(--muted); pointer-events: none; }
 select:focus, .url:focus-within { outline: 0; border-color: var(--accent); }
-.form-error { color: #ff8886; font-size: 13px; margin-top: 9px; gap: 6px; }
+.form-error { color: var(--danger); font-size: 13px; margin-top: 9px; gap: 6px; }
 .form-error svg { flex: none; }
 @media (max-width: 700px) {
   .new-torrent {
@@ -185,9 +185,10 @@ select:focus, .url:focus-within { outline: 0; border-color: var(--accent); }
     gap: 8px;
   }
   header h2 { font-size: 19px; }
-  .new-torrent .close { width:44px; height:44px; margin-right:-9px; background:none; }
-  .new-torrent .close::before { content:''; position:absolute; inset:7px; background:#ffffff11; border-radius:50%; }
-  .close svg { width: 18px; height: 18px; }
+  .new-torrent .close, .new-torrent .close:not([disabled]):hover { position:relative; width:44px; height:44px; margin-right:-9px; background:none; }
+  .new-torrent .close::before { content:''; position:absolute; inset:7px; background:var(--bg); border-radius:50%; }
+  .new-torrent .close:not([disabled]):hover::before { background: var(--raised); }
+  .close svg { position: relative; width: 18px; height: 18px; }
   .field-label { font-size: 14px; margin: 0 0 8px; }
   section > .field-label { display:none; }
   .url {

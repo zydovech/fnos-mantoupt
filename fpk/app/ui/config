@@ -15,10 +15,10 @@
       "feature": {
         "app": {
           "navigationStyle": "custom",
-          "navigationBarTextStyle": "white",
-          "navigationBarBackgroundColor": "111317",
+          "navigationBarTextStyle": "black",
+          "navigationBarBackgroundColor": "eef3f8",
           "statusBarStyle": "hidden",
-          "backgroundColor": "111317",
+          "backgroundColor": "eef3f8",
           "pageOrientation": "auto",
           "desktopMode": false
         }

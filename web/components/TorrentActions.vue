@@ -25,7 +25,7 @@ async function change(action) {
         title: '删除下载任务？',
         content: '将从 qBittorrent 移除「' + name + '」，保留已下载的文件。',
         confirmText: '删除任务',
-        confirmColor: '#ff8886'
+        confirmColor: '#b5353f'
       })
       if (!confirm) return
     }
@@ -81,12 +81,12 @@ async function change(action) {
 }
 .operation::after { border: 0; }
 .compact { gap: 2px; }
-.compact .operation { width: 29px; height: 29px; background: transparent; color: #b3bac6; padding: 0; }
+.compact .operation { width: 29px; height: 29px; background: transparent; color: var(--muted); padding: 0; }
 .task-actions .resume { color: var(--accent); }
-.task-actions .operation:hover { color: var(--accent); background: #ff91591a; }
-.task-actions .remove:hover { color: #ff8886; background: #ff88861a; }
+.task-actions .operation:not([disabled]):hover { color: var(--accent); background: var(--tint); }
+.task-actions .remove:not([disabled]):hover { color: var(--danger); background: #fce5e8; }
 .operation:focus-visible { outline: 2px solid var(--accent); outline-offset: -1px; }
-.operation[disabled] { opacity: .48; cursor: default; }
+.task-actions .operation[disabled] { color: var(--muted); background: var(--raised); cursor: default; }
 @media (max-width: 700px) {
   .operation { font-size: 15px; height: 44px; border-radius: 12px; touch-action: manipulation; }
   .operation svg { width: 17px; height: 17px; }
@@ -96,16 +96,18 @@ async function change(action) {
     height: 44px;
     padding: 0;
     border-radius: 50%;
-    color: #e7ebf1;
+    color: var(--ink);
     background: var(--raised);
     border: 5px solid var(--bg);
     box-sizing: border-box;
   }
-  .compact .operation.resume { color: var(--accent); background: #ff91591c; }
-  .compact .operation:active { color: var(--accent); background: #ff915935; }
+  .compact .operation.resume:not([disabled]) { color: var(--accent); background: var(--tint); }
+  .compact .operation:not([disabled]):active { color: var(--accent); background: var(--tint); }
   .task-actions:not(.compact) { flex: 1; gap: 10px; }
-  .task-actions:not(.compact) .operation { flex: 1; color: #24140b; background: var(--accent); font-weight: 600; }
-  .task-actions:not(.compact) .remove { color: #ff9393; background: var(--surface); font-weight: 500; }
-  .task-actions:not(.compact) .operation:active { opacity: .75; }
+  .task-actions:not(.compact) .operation { flex: 1; font-weight: 600; }
+  .task-actions:not(.compact) .operation:not([disabled]) { color: #fff; background: var(--action); }
+  .task-actions:not(.compact) .remove:not([disabled]) { color: var(--danger); background: var(--surface); font-weight: 500; }
+  .task-actions:not(.compact) .operation:not([disabled]):active { background: var(--accent); }
+  .task-actions:not(.compact) .remove:not([disabled]):active { background: #fce5e8; }
 }
 </style>

@@ -185,7 +185,7 @@ header { justify-content: space-between; min-height: 60px; padding: 8px 0 16px; 
 }
 .download-details button::after { border: 0; }
 .download-details .copy { padding: 0; width: 25px; min-width: 25px; height: 25px; color: var(--muted); background: transparent; }
-.download-details button:hover { color: var(--accent); background: #ff91591a; }
+.download-details button:hover { color: var(--accent); background: var(--tint); }
 .notice { display: flex; flex-direction: column; align-items: center; gap: 16px; color: var(--muted); padding-top: 90px; }
 .activity {
   display: grid;
@@ -200,7 +200,7 @@ header { justify-content: space-between; min-height: 60px; padding: 8px 0 16px; 
 .summary strong { font-size: 15px; font-weight: 600; }
 .key, .size, .eta { color: var(--muted); }
 .eta { margin-left: auto; }
-.track { margin-top: 10px; height: 5px; background: #383d47; border-radius: 4px; overflow: hidden; }
+.track { margin-top: 10px; height: 5px; background: var(--line); border-radius: 4px; overflow: hidden; }
 .fill { height: 100%; background: var(--accent); border-radius: inherit; }
 .complete .fill { background: var(--good); }
 .paused .fill { background: var(--muted); }
@@ -218,7 +218,7 @@ dl, dd { margin: 0; }
 .fields { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 20px; }
 .fields > div, .path { min-height: 28px; }
 .fields .key, .path .key { flex: 0 0 61px; }
-.value { color: #d9dce4; overflow-wrap: anywhere; user-select: text; }
+.value { color: var(--ink); overflow-wrap: anywhere; user-select: text; }
 @container (max-width: 940px) {
   .fields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
@@ -267,7 +267,7 @@ dl, dd { margin: 0; }
   .track { height: 6px; margin: 0; }
   .rates { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   .rates > div { min-width: 0; }
-  .rates > div + div { border-left: 1px solid #ffffff17; padding-left: 15px; }
+  .rates > div + div { border-left: 1px solid var(--line); padding-left: 15px; }
   .rates strong { font-size: 16px; }
   .controls { gap: 10px; }
   header > .controls { margin: 12px 0 6px; }

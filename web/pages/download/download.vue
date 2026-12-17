@@ -248,20 +248,20 @@ onPullDownRefresh(async () => {
 .titlebar { gap:12px; }
 h1 { margin:0 auto 0 0; font-size:23px; font-weight:650; }
 button { padding:0; margin:0; border:0; background:transparent; color:inherit; border-radius:8px; font:inherit; line-height:1; justify-content:center; gap:6px; flex:none; }
-.query,.refresh,.primary { box-sizing:border-box; height:37px; background:var(--surface); border:1px solid #ffffff10; border-radius:10px; color:#b1b7c1; }
+.query,.refresh,.primary { box-sizing:border-box; height:37px; background:var(--surface); border:1px solid var(--line); border-radius:10px; color:var(--muted); }
 .query { padding:0 12px; gap:9px; width:clamp(180px,21vw,290px); }
-.query:focus-within { border-color:#ff9159b0; }
+.query:focus-within { border-color:var(--accent); }
 .query-text { flex:1; min-width:0; height:32px; color:var(--ink); }
 .refresh { width:37px; }
 .refresh:hover,.clear:hover,.choice:hover,.sort-by button:hover { color:var(--ink); }
-.primary { padding:0 16px; color:#24140b; background:var(--accent); font-weight:600; }
-.primary:hover { background:#ffab76; }
+.primary { padding:0 16px; color:#fff; border-color:transparent; background:var(--action); font-weight:600; }
+.primary:hover { background:var(--accent); }
 .toolbar { gap:12px; justify-content:space-between; padding:22px 0 15px; border-bottom:1px solid var(--line); white-space:nowrap; }
-.tabs { gap:4px; color:#b3b9c5; font-size:13px; overflow:auto; scrollbar-width:none; }
+.tabs { gap:4px; color:var(--muted); font-size:13px; overflow:auto; scrollbar-width:none; }
 .tabs button,.tabs .choice { padding:0 13px; border-radius:8px; height:31px; }
-.tabs button:hover,.tabs .choice:hover { background:var(--surface); color:var(--ink); }
-.tabs .selected { background:#ff91591c; color:var(--accent); font-weight:600; }
-.tools { gap:18px; font-size:13px; color:#acb2bf; }
+.tabs button:not(.selected):hover,.tabs .choice:not(.selected):hover { background:var(--surface); color:var(--ink); }
+.tabs .selected { background:var(--tint); color:var(--accent); font-weight:600; }
+.tools { gap:18px; font-size:13px; color:var(--muted); }
 .sort-by { gap:4px; }
 .sort-by button { padding:6px 2px; }
 .choice { position:relative; gap:5px; }
@@ -275,25 +275,26 @@ button { padding:0; margin:0; border:0; background:transparent; color:inherit; b
   grid-template-columns:42px minmax(0,1fr) clamp(150px,17vw,270px) 115px 62px;
   gap:16px;
   padding:18px 0;
-  border-bottom:1px solid #ffffff10;
+  border-bottom:1px solid var(--line);
 }
-.task:hover { background:linear-gradient(90deg,transparent,#ffffff05,transparent); }
-.name { color:#edf0f6; font-weight:500; font-size:15px; }
+.task:hover { background:linear-gradient(90deg,transparent,var(--surface),transparent); }
+.name { color:var(--ink); font-weight:500; font-size:15px; }
 .task:hover .name { color:var(--accent); }
 .meta { font-size:12px; color:var(--muted); margin-top:5px; white-space:nowrap; overflow:hidden; }
-.meta span+span { margin-left:10px; padding-left:10px; border-left:1px solid #ffffff21; line-height:12px; }
+.meta span+span { margin-left:10px; padding-left:10px; border-left:1px solid #bbcadd; line-height:12px; }
 .category { max-width:100px; }
-.state { justify-content:space-between; color:#c4c9d3; font-size:12px; }
-.track { height:4px; border-radius:5px; background:#30343c; margin:10px 0 4px; overflow:hidden; }
+.state { justify-content:space-between; color:var(--ink); font-size:12px; }
+.track { height:4px; border-radius:5px; background:var(--line); margin:10px 0 4px; overflow:hidden; }
 .fill { height:100%; background:var(--accent); border-radius:inherit; transition:width .35s; }
 .fill.complete { background:var(--good); }
-.fill.paused { background:#8691a3; }
-.speeds { padding-left:16px; font-size:12px; line-height:21px; color:#888f9d; }
+.fill.paused { background:var(--muted); }
+.speeds { padding-left:16px; font-size:12px; line-height:21px; color:var(--muted); }
 .speeds span { gap:5px; }
-.speeds .uploading { color:var(--accent); }
-.speeds .downloading { color:var(--good); }
+.speeds .uploading { color:var(--good); }
+.speeds .downloading { color:var(--accent); }
 .feedback { color:var(--muted); flex-direction:column; gap:16px; justify-content:center; min-height:230px; }
 .retry,.load-more { color:var(--accent); margin:10px auto; background:var(--surface); padding:10px 18px; }
+.retry:hover,.load-more:hover { background:var(--tint); }
 @media(max-width:1000px){
   .ratio{display:none}
   .tabs button,.tabs .choice{padding:0 10px}
@@ -314,15 +315,15 @@ button { padding:0; margin:0; border:0; background:transparent; color:inherit; b
   h1 { font-size: 27px; font-weight: 700; letter-spacing: -.5px; }
   .titlebar button { width: 44px; height: 44px; border: 0; }
   .titlebar button svg { width: 20px; height: 20px; }
-  .refresh { background: none; color: #c4cbd7; }
+  .refresh { background: none; color: var(--muted); }
   .refresh:active { color: var(--accent); }
   .primary, .primary:hover {
     padding: 0;
     border-radius: 50%;
     border: 4px solid var(--bg);
-    background: var(--accent);
+    background: var(--action);
   }
-  .primary:active { opacity: .8; }
+  .primary:active { background: var(--accent); }
   .primary span { display: none; }
   .titlebar .primary svg { width: 22px; height: 22px; stroke-width: 2.2; }
   .query { order: 3; width: 100%; height: 42px; border-radius: 12px; padding: 0 0 0 12px; }
@@ -350,7 +351,7 @@ button { padding:0; margin:0; border:0; background:transparent; color:inherit; b
     height: 44px;
     border-radius: 0;
   }
-  .tabs button:hover, .tabs .choice:hover { background: transparent; color: inherit; }
+  .tabs button:not(.selected):hover, .tabs .choice:not(.selected):hover { background: transparent; color: inherit; }
   .tabs .selected, .tabs .selected:hover { background: transparent; color: var(--accent); }
   .tabs .selected::before {
     content: '';
@@ -378,7 +379,7 @@ button { padding:0; margin:0; border:0; background:transparent; color:inherit; b
   }
   .task:hover { background: none; }
   .task:hover .name { color: var(--ink); }
-  .task:active { background: #ffffff05; }
+  .task:active { background: var(--raised); }
   .symbol { display: grid; grid-area: icon; width: 36px; height: 36px; align-self: start; margin-top: 3px; }
   .identity { grid-area: title; min-width: 0; }
   .name {

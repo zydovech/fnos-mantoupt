@@ -51,7 +51,7 @@ async function deleteRule(name) {
     title: '删除规则',
     content: '确定要删除「' + name + '」吗？',
     confirmText: '删除',
-    confirmColor: '#cc3942'
+    confirmColor: '#b5353f'
   })
   if (!confirm) return
   const result = await api.removeAutoDownloadingRule(name)
@@ -144,7 +144,7 @@ function manageFeeds() {
   width: 34px;
   height: 34px;
   border-radius: 10px;
-  color: var(--accent);
+  color: var(--blue);
   background: var(--raised);
 }
 .rule-name:hover .sub-row-title { color: var(--accent); }
@@ -162,7 +162,7 @@ function manageFeeds() {
   border-radius: 20px;
 }
 .status::before { content: ''; width: 6px; height: 6px; background: currentColor; border-radius: 50%; }
-.status.enabled { color: var(--good); background: color-mix(in srgb, var(--good) 10%, transparent); }
+.status.enabled { color: var(--good); background: color-mix(in srgb, var(--good) 8%, var(--surface)); }
 .conditions { line-height: 1.75; }
 @media (max-width: 820px) {
   .sub-row { grid-template-columns: minmax(0, 1.15fr) 70px minmax(0, 1fr) 104px; }

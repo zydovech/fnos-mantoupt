@@ -72,54 +72,54 @@ function open() {
   align-items:center;
   column-gap:var(--release-gap);
   padding:14px 10px;
-  border-bottom:1px solid #ffffff10;
+  border-bottom:1px solid var(--line);
   cursor:pointer;
   font-size:13px;
-  color:#bec4ce;
+  color:#40546e;
 }
 .name,.headline,.actions,button,.seeds,.peers,.done { display:flex; align-items:center; }
 .name { gap:15px; min-width:0; color:var(--ink); text-decoration:none; }
 .format {
   display:flex; flex-direction:column; justify-content:center; align-items:center;
   width:56px; min-height:44px; border-radius:9px; flex:none;
-  background:#8fb6ff10; color:#aeccfd; line-height:1.4;
+  background:#e0ebfa; color:#2e5790; line-height:1.4;
 }
 .format strong { max-width:100%; font-size:12px; font-weight:650; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.format small { color:#9daabc; font-size:10px; margin-top:1px; }
-.format.uhd { background:#f5c17312; color:#ffcf84; }
-.uhd small { color:#c6bba4; }
+.format small { color:#4d6584; font-size:10px; margin-top:1px; }
+.format.uhd { background:#f9e9c9; color:#86510a; }
+.uhd small { color:#796137; }
 .info { min-width:0; }
 .headline { gap:9px; flex-wrap:wrap; row-gap:4px; }
 .title { font-size:16px; line-height:1.4; font-weight:620; overflow-wrap:anywhere; }
-.episode { color:#ffb886; font-size:14px; font-weight:570; }
+.episode { color:var(--accent); font-size:14px; font-weight:570; }
 .year { color:var(--muted); }
 .subs,.offer { border-radius:5px; font-weight:520; padding:1px 6px; line-height:17px; font-size:11px; }
-.offer { color:#6dd9b2; background:#53dbab14; }
-.subs { color:#c1cad8; background:#ffffff0e; }
-.done { font-size:12px; gap:2px; color:#9abeff; }
+.offer { color:var(--good); background:#d9f2e9; }
+.subs { color:#485c76; background:var(--raised); }
+.done { font-size:12px; gap:2px; color:var(--blue); }
 .filename {
-  display:block; text-wrap:pretty; color:#a6adba; margin-top:5px; line-height:1.45;
+  display:block; text-wrap:pretty; color:var(--muted); margin-top:5px; line-height:1.45;
   font-size:13px; overflow-wrap:anywhere; -webkit-touch-callout:none;
 }
 .team { white-space:nowrap; text-overflow:ellipsis; overflow:hidden; font-weight:500; }
 .stats { display:contents; }
-.size { font-size:14px; color:#e9ecf1; font-weight:560; text-align:right; white-space:nowrap; }
+.size { font-size:14px; color:var(--ink); font-weight:560; text-align:right; white-space:nowrap; }
 .seeds,.peers { gap:3px; justify-content:center; font-weight:500; }
-.seeds { color:#6ad6b1; }
-.peers { color:#abc3eb; }
+.seeds { color:var(--good); }
+.peers { color:var(--blue); }
 .completed,time { text-align:center; }
-time { line-height:1.45; font-size:12px; color:#b6becb; }
-time small { display:block; margin-top:2px; font-size:12px; color:#9098a8; }
+time { line-height:1.45; font-size:12px; color:#40546e; }
+time small { display:block; margin-top:2px; font-size:12px; color:var(--muted); }
 .actions { justify-content:flex-end; gap:9px; }
 button {
   justify-content:center; gap:6px; color:var(--muted); background:none; margin:0;
   padding:0; width:33px; height:34px; border:0; font-size:13px; line-height:1;
 }
-.download { width:76px; border-radius:10px; background:#ff915916; color:var(--accent); font-weight:560; }
+.download { width:76px; border-radius:10px; background:var(--tint); color:var(--accent); font-weight:560; }
 @media (hover:hover) {
-  .resource:hover { background:#ffffff04; }
+  .resource:hover { background:#e7eff9; }
   .resource:hover .title,.copy:hover { color:var(--accent); }
-  .download:hover { color:#21150e; background:var(--accent); }
+  .download:hover { color:#fff; background:var(--action); }
 }
 @media(max-width:1330px){ .team { display:none; } }
 @media(max-width:1160px){ .completed { display:none; } }
@@ -146,7 +146,7 @@ button {
   .actions { grid-area:1/2/4/3; }
   .download { width:44px; height:44px; border-radius:50%; }
   .download svg { width:19px; height:19px; }
-  .download:active { background:#ff915933; }
+  .download:active { background:#fdd2b5; }
 }
 @media(max-width:375px){
   .stats { gap:4px 8px; }
