@@ -111,20 +111,15 @@ async function updateFeed(feed, remove = false) {
   <view class="subscriptions">
     <view class="sub-toolbar">
       <text class="sub-heading">RSS 订阅</text>
+      <text v-if="feeds.length && !error" class="sub-count">{{ feeds.length }} 个订阅源</text>
       <view class="sub-actions">
-        <button class="sub-btn" aria-label="刷新列表" title="刷新列表" :disabled="loading" @click="loadFeeds">
+        <button class="sub-btn refresh" aria-label="刷新列表" title="刷新列表" :disabled="loading" @click="loadFeeds">
           <RefreshCw :size="15" />
         </button>
         <button class="sub-btn primary" :disabled="loading || saving" @click="editFeed()">
           <Plus :size="16" /> 添加订阅
         </button>
       </view>
-    </view>
-    <view class="sub-row labels">
-      <text>订阅源</text>
-      <text class="latest">最近更新</text>
-      <text>文章数</text>
-      <text class="sub-row-actions">操作</text>
     </view>
     <view v-if="error" class="sub-state">
       <text>{{ error }}</text>
@@ -134,32 +129,44 @@ async function updateFeed(feed, remove = false) {
     <view v-else-if="!feeds.length" class="sub-state">
       <view class="sub-state-art"><Rss :size="32" :stroke-width="1.6" /></view>
       <text class="sub-state-title">暂无 RSS 订阅</text>
-      <text>添加订阅后，可以在这里查看更新和下载资源。</text>
+      <text>添加 RSS 地址，追踪更新并下载新资源。</text>
+      <button class="sub-btn" :disabled="loading || saving" @click="editFeed()">添加第一个订阅</button>
     </view>
-    <view v-else v-for="feed in feeds" :key="feed.path">
-      <view class="sub-row">
-        <button class="feed-name" :aria-expanded="feed.expanded" :title="feed.name" @click="feed.expanded = !feed.expanded">
-          <ChevronRight :size="15" class="chevron" :class="{ open: feed.expanded }" />
-          <Rss :size="15" class="rss-icon" />
-          <text class="sub-row-title sub-elide">{{ feed.name }}</text>
-        </button>
-        <text class="latest sub-muted">{{ feed.articles.length ? formatDate(feed.articles[0].date) : '暂无更新' }}</text>
-        <text>{{ feed.articles.length }}</text>
-        <view class="sub-row-actions">
-          <button class="sub-icon" title="查看详情" aria-label="查看详情" @click="openFeed(feed)"><ExternalLink :size="16" /></button>
-          <button class="sub-icon" title="刷新订阅" aria-label="刷新订阅" :disabled="!!busyPath || loading" @click="updateFeed(feed)"><RefreshCw :size="16" /></button>
-          <button class="sub-icon" title="编辑订阅" aria-label="编辑订阅" :disabled="!!busyPath || loading" @click="editFeed(feed)"><Pencil :size="16" /></button>
-          <button class="sub-icon remove" title="删除订阅" aria-label="删除订阅" :disabled="!!busyPath || loading" @click="updateFeed(feed, true)"><Trash2 :size="16" /></button>
-        </view>
+    <view v-else class="sub-collection">
+      <view class="sub-row labels">
+        <text>订阅源</text>
+        <text class="latest">最近更新</text>
+        <text>文章数</text>
+        <text class="sub-row-actions">操作</text>
       </view>
-      <view v-if="feed.expanded" class="recent">
-        <view v-for="(article, i) in feed.articles.slice(0, 5)" :key="article.id || article.guid || i" class="recent-row">
-          <text class="recent-title sub-elide" :title="article.title">{{ article.title || '无标题' }}</text>
-          <text>{{ articleSize(article) }}</text>
-          <text class="latest">{{ formatDate(article.date) }}</text>
+      <view v-for="feed in feeds" :key="feed.path">
+        <view class="sub-row">
+          <button class="feed-name" :aria-expanded="feed.expanded" :title="feed.name" @click="feed.expanded = !feed.expanded">
+            <ChevronRight :size="15" class="chevron" :class="{ open: feed.expanded }" />
+            <view class="rss-icon"><Rss :size="16" /></view>
+            <view class="feed-label sub-elide">
+              <view class="sub-row-title sub-elide">{{ feed.name }}</view>
+              <view v-if="feed.articles.length" class="feed-note sub-elide">{{ feed.articles[0].title }}</view>
+            </view>
+          </button>
+          <text class="latest sub-muted">{{ feed.articles.length ? formatDate(feed.articles[0].date) : '暂无更新' }}</text>
+          <text class="feed-count">{{ feed.articles.length }}</text>
+          <view class="sub-row-actions">
+            <button class="sub-icon" title="查看详情" aria-label="查看详情" @click="openFeed(feed)"><ExternalLink :size="16" /></button>
+            <button class="sub-icon" title="刷新订阅" aria-label="刷新订阅" :disabled="!!busyPath || loading" @click="updateFeed(feed)"><RefreshCw :size="16" /></button>
+            <button class="sub-icon" title="编辑订阅" aria-label="编辑订阅" :disabled="!!busyPath || loading" @click="editFeed(feed)"><Pencil :size="16" /></button>
+            <button class="sub-icon remove" title="删除订阅" aria-label="删除订阅" :disabled="!!busyPath || loading" @click="updateFeed(feed, true)"><Trash2 :size="16" /></button>
+          </view>
         </view>
-        <view v-if="!feed.articles.length" class="recent-row">暂无文章</view>
-        <button v-else class="show-all" @click="openFeed(feed)">查看全部文章 <ChevronRight :size="14" /></button>
+        <view v-if="feed.expanded" class="recent">
+          <view v-for="(article, i) in feed.articles.slice(0, 5)" :key="article.id || article.guid || i" class="recent-row">
+            <text class="recent-title sub-elide" :title="article.title">{{ article.title || '无标题' }}</text>
+            <text>{{ articleSize(article) }}</text>
+            <text class="latest">{{ formatDate(article.date) }}</text>
+          </view>
+          <view v-if="!feed.articles.length" class="recent-row">暂无文章</view>
+          <button v-else class="show-all" @click="openFeed(feed)">查看全部文章 <ChevronRight :size="14" /></button>
+        </view>
       </view>
     </view>
     <view v-if="form" class="sub-mask" @click.self="closeEditor" @keydown.esc="closeEditor">
@@ -187,10 +194,11 @@ async function updateFeed(feed, remove = false) {
 
 <style scoped lang="scss">
 @import './subscriptions.scss';
-.sub-row { grid-template-columns: minmax(0, 1fr) 164px 56px 134px; }
+.sub-row { grid-template-columns: minmax(0, 1fr) minmax(166px, 20%) 8% 140px; }
+.refresh { width: 34px; padding: 0; }
 .feed-name, .show-all {
   display: flex;
-  gap: 8px;
+  gap: 10px;
   align-items: center;
   padding: 0;
   font: inherit;
@@ -203,33 +211,52 @@ async function updateFeed(feed, remove = false) {
   cursor: pointer;
   &::after { border: none; }
 }
-.feed-name:hover, .show-all { color: var(--accent); }
-.chevron, .rss-icon { flex: none; color: var(--muted); }
-.chevron.open { transform: rotate(90deg); }
-.rss-icon { color: #e78428; }
+.feed-name:hover .sub-row-title, .show-all { color: var(--accent); }
+.chevron { flex: none; color: var(--muted); transition: transform .15s; }
+.chevron.open { transform: rotate(90deg); color: var(--accent); }
+.rss-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  height: 34px;
+  width: 34px;
+  background: color-mix(in srgb, var(--accent) 11%, var(--surface));
+  color: var(--accent);
+  border-radius: 10px;
+}
+.feed-label { padding-right: 12px; }
+.feed-note { margin-top: 3px; line-height: 17px; color: var(--muted); font-size: 12px; }
+.feed-count { font-size: 14px; }
 .recent {
-  background: #f9fafc;
-  padding: 8px var(--gutter) 8px calc(var(--gutter) + 24px);
-  border-bottom: 1px solid var(--line);
+  border-top: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 70%, var(--surface));
+  padding: 8px 20px 8px 46px;
 }
 .recent-row {
   color: var(--muted);
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 7px 0;
+  padding: 8px 0;
   font-size: 12px;
 }
-.recent-title { flex: 1; font-size: 13px; color: #424a59; }
+.recent-title { flex: 1; font-size: 13px; color: var(--ink); }
 .show-all { width: fit-content; gap: 2px; }
-.sub-modal-content { padding: 0 var(--gutter); }
-.sub-field { margin: 7px 0 14px; }
-@media (max-width: 855px) {
+.sub-modal-content { padding: 0 22px; }
+.sub-field { margin: 7px 0 16px; }
+@media (max-width: 760px) {
   .sub-row { grid-template-columns: minmax(0, 1fr) 42px 124px; }
   .latest { display: none; }
+  .recent { padding: 8px 14px; }
 }
-@media (max-width: 440px) {
+@media (max-width: 520px) {
   .rss-icon { display: none; }
   .feed-name { gap: 3px; }
+  .feed-label { padding: 0; }
+}
+@media (max-width: 399px) {
+  .sub-row { grid-template-columns: minmax(0, 1fr) 48px; }
+  .sub-row-actions { grid-column: 1 / -1; justify-content: space-between; }
+  .labels .sub-row-actions { display: none; }
 }
 </style>

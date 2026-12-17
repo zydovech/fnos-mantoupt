@@ -11,6 +11,10 @@ const emit = defineEmits(['changed', 'removed'])
 const busy = shallowRef(false)
 const stopped = computed(() => /^(?:paused|stopped)(?:DL|UP)$/.test(props.torrent.state))
 
+function toggle() {
+  return change(stopped.value ? 'start' : 'stop')
+}
+
 async function change(action) {
   if (busy.value) return
   busy.value = true
@@ -21,7 +25,7 @@ async function change(action) {
         title: '删除下载任务？',
         content: '将从 qBittorrent 移除「' + name + '」，保留已下载的文件。',
         confirmText: '删除任务',
-        confirmColor: '#c03434'
+        confirmColor: '#ff8886'
       })
       if (!confirm) return
     }
@@ -39,42 +43,48 @@ async function change(action) {
 
 <template>
   <div class="task-actions" :class="{ compact }" @click.stop @longpress.stop>
-    <button class="operation" :title="stopped ? '恢复' : '暂停'" :aria-label="stopped ? '恢复' : '暂停'"
-      :disabled="busy" @click="change(stopped ? 'start' : 'stop')">
-      <Play v-if="stopped" :size="15" />
-      <Pause v-else :size="15" />
+    <button class="operation" :class="{ resume: stopped }" tabindex="0"
+      :title="stopped ? '恢复' : '暂停'" :aria-label="stopped ? '恢复' : '暂停'"
+      :disabled="busy" @click="toggle" @keydown.enter.stop.prevent="toggle" @keydown.space.stop.prevent="toggle">
+      <Play v-if="stopped" :size="15" fill="currentColor" :stroke-width="1.4" />
+      <Pause v-else :size="15" fill="currentColor" :stroke-width="1.4" />
       <span v-if="!compact">{{ stopped ? '恢复' : '暂停' }}</span>
     </button>
-    <button class="operation remove" title="删除任务" aria-label="删除任务" :disabled="busy" @click="change('delete')">
-      <Trash2 :size="15" />
+    <button class="operation remove" tabindex="0" title="删除任务" aria-label="删除任务" :disabled="busy"
+      @click="change('delete')" @keydown.enter.stop.prevent="change('delete')" @keydown.space.stop.prevent="change('delete')">
+      <Trash2 :size="16" :stroke-width="1.8" />
       <span v-if="!compact">删除</span>
     </button>
   </div>
 </template>
 
 <style scoped>
-.task-actions { display: flex; align-items: center; gap: 8px; }
+.task-actions { display: inline-flex; align-items: center; gap: 8px; flex: none; }
 .operation {
   display: inline-flex;
   justify-content: center;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
+  flex: none;
   margin: 0;
-  padding: 0 12px;
-  height: 32px;
+  padding: 0 13px;
+  height: 34px;
   white-space: nowrap;
-  color: #424b5b;
-  background: #fff;
-  border: 1px solid #dfe3e9;
-  border-radius: 6px;
+  color: var(--ink);
+  background: var(--raised);
+  border: 0;
+  border-radius: 8px;
+  font: inherit;
   font-size: 13px;
   line-height: 1;
   cursor: pointer;
 }
 .operation::after { border: 0; }
 .compact { gap: 2px; }
-.compact .operation { width: 29px; height: 29px; border: 0; background: transparent; padding: 0; }
-.task-actions .operation:hover { color: #2764e7; background: #e7efff; }
-.task-actions .remove:hover { color: #d43641; background: #ffe9ed; }
-.operation[disabled] { opacity: .5; }
+.compact .operation { width: 29px; height: 29px; background: transparent; color: #b3bac6; padding: 0; }
+.task-actions .resume { color: var(--accent); }
+.task-actions .operation:hover { color: var(--accent); background: #ff91591a; }
+.task-actions .remove:hover { color: #ff8886; background: #ff88861a; }
+.operation:focus-visible { outline: 2px solid var(--accent); outline-offset: -1px; }
+.operation[disabled] { opacity: .48; cursor: default; }
 </style>

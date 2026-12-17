@@ -1,7 +1,7 @@
 <script setup>
 import { computed, shallowRef } from 'vue'
 import { onHide, onLoad, onShow, onUnload } from '@dcloudio/uni-app'
-import { ArrowDown, ArrowUp, CircleAlert, Copy, RefreshCw } from 'lucide-vue-next'
+import { Activity, ArrowDown, ArrowUp, CircleAlert, Copy, HardDrive, RefreshCw } from 'lucide-vue-next'
 import TorrentActions from '../../components/TorrentActions.vue'
 import TorrentStatus from '../../components/TorrentStatus.vue'
 import { QBAPI } from '../../utils/qb-api.js'
@@ -12,6 +12,7 @@ const task = shallowRef()
 const error = shallowRef('')
 const hash = shallowRef('')
 const percentage = computed(() => Math.floor((task.value?.progress ?? 0) * 1000) / 10 + '%')
+const paused = computed(() => /^(paused|stopped)/.test(task.value?.state))
 const info = computed(() => {
   const item = task.value
   if (!item) return []
@@ -82,8 +83,8 @@ onUnload(() => clearInterval(timer))
 </script>
 
 <template>
-  <div class="details">
-    <div v-if="error" class="notice">
+  <div class="download-details">
+    <div v-if="error" class="notice" role="alert">
       <CircleAlert :size="28" />
       {{ error }}
       <div class="controls"><button @click="back">返回</button><button @click="refresh">重试</button></div>
@@ -100,91 +101,140 @@ onUnload(() => clearInterval(timer))
           <TorrentActions :api="api" :torrent="task" @changed="refresh" @removed="back" />
         </div>
       </header>
-      <section class="activity">
-        <div class="summary">
-          <TorrentStatus :state="task.state" />
-          <span class="progress">{{ percentage }}</span>
-          <span class="size">{{ formatSize(task.completed) }} / {{ formatSize(task.size) }}</span>
-          <span v-if="task.progress < 1" class="remaining">剩余 {{ formatETA(task.eta) }}</span>
-          <span class="speed down"><ArrowDown :size="14" />{{ formatSpeed(task.dlspeed) }}</span>
-          <span class="speed up"><ArrowUp :size="14" />{{ formatSpeed(task.upspeed) }}</span>
+      <section class="activity" :class="{ complete: task.progress >= 1, paused }">
+        <div class="progress">
+          <div class="summary">
+            <TorrentStatus :state="task.state" />
+            <strong>{{ percentage }}</strong>
+            <span class="size">{{ formatSize(task.completed) }} / {{ formatSize(task.size) }}</span>
+            <span v-if="task.progress < 1 && !paused" class="eta">剩余 {{ formatETA(task.eta) }}</span>
+          </div>
+          <div class="track" role="progressbar" aria-label="下载进度" :aria-valuenow="task.progress * 100">
+            <div class="fill" :style="{ width: percentage }"></div>
+          </div>
         </div>
-        <div class="track"><div class="fill" :class="{ complete: task.progress >= 1 }" :style="{ width: percentage }"></div></div>
-      </section>
-      <section>
-        <h2>任务信息</h2>
-        <div class="fields">
-          <div v-for="[label, value] in info" :key="label">
-            <div class="key">{{ label }}</div><div class="value">{{ value }}</div>
+        <div class="rates">
+          <div>
+            <div class="key"><ArrowDown :size="14" class="down" />下载速度</div>
+            <strong>{{ formatSpeed(task.dlspeed) }}</strong>
+          </div>
+          <div>
+            <div class="key"><ArrowUp :size="14" class="up" />上传速度</div>
+            <strong>{{ formatSpeed(task.upspeed) }}</strong>
           </div>
         </div>
       </section>
-      <section>
-        <h2>存储信息</h2>
-        <div v-for="[label, value] in paths" :key="label" class="path">
-          <div class="key">{{ label }}</div>
-          <div class="value">{{ value || '默认' }}</div>
-          <button v-if="value" class="copy" :title="'复制' + label" :aria-label="'复制' + label" @click="copy(value)">
-            <Copy :size="14" />
-          </button>
-        </div>
+      <section class="group">
+        <h2><Activity :size="16" />任务信息</h2>
+        <dl class="fields">
+          <div v-for="[label, value] in info" :key="label">
+            <dt class="key">{{ label }}</dt>
+            <dd class="value">{{ value }}</dd>
+          </div>
+        </dl>
+      </section>
+      <section class="group">
+        <h2><HardDrive :size="16" />存储信息</h2>
+        <dl>
+          <div v-for="[label, value] in paths" :key="label" class="path">
+            <dt class="key">{{ label }}</dt>
+            <dd class="value">{{ value || '默认' }}</dd>
+            <button v-if="value" class="copy" :title="'复制' + label" :aria-label="'复制' + label" @click="copy(value)">
+              <Copy :size="14" />
+            </button>
+          </div>
+        </dl>
       </section>
     </template>
   </div>
 </template>
 
 <style scoped>
-.details { container-type: inline-size; padding: 0 22px 20px; background: #fff; color: #20242e; font-size: 13px; }
-header, .title, .controls, .summary, .speed, .path { display: flex; align-items: center; gap: 8px; }
-header { justify-content: space-between; min-height: 68px; padding-block: 14px; box-sizing: border-box; gap: 20px; }
+.download-details {
+  container-type: inline-size;
+  padding: 0 var(--gutter) 15px;
+  color: var(--ink);
+  background: var(--bg);
+  font-size: 13px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+header, .title, .controls, .summary, .rates, .path, .fields > div, .rates .key, h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+header { justify-content: space-between; min-height: 60px; padding: 8px 0 16px; box-sizing: border-box; gap: 20px; }
 .title { min-width: 0; }
-.title h1 { font-size: 18px; font-weight: 600; margin: 0; overflow-wrap: anywhere; user-select: text; }
+.title h1 { font-size: 20px; line-height: 1.35; font-weight: 600; margin: 0; overflow-wrap: anywhere; user-select: text; }
 .controls { flex: none; }
-.details button {
+.download-details button {
   display: inline-flex;
   flex: none;
   align-items: center;
   justify-content: center;
-  height: 32px;
-  min-width: 32px;
+  height: 34px;
+  min-width: 34px;
   padding: 0 8px;
   margin: 0;
   font-size: inherit;
-  color: #525e71;
-  background: #fff;
-  border-radius: 6px;
-  border: 1px solid #dfe3e9;
+  color: var(--ink);
+  background: var(--raised);
+  border-radius: 8px;
+  border: none;
 }
-.details button::after { border: 0; }
-.details .copy { border: 0; padding: 0; width: 24px; min-width: 24px; height: 24px; color: #8792a4; }
-.details button:hover { color: #2764e7; background: #f1f5ff; }
-.notice { display: flex; flex-direction: column; align-items: center; gap: 16px; color: #7a8291; padding-top: 90px; }
-section { padding: 20px 0; border-bottom: 1px solid #e8ebf0; }
-section:last-child { border: 0; }
-h2 { margin: 0 0 15px; font-size: 15px; font-weight: 600; }
-.activity { padding-top: 2px; }
+.download-details button::after { border: 0; }
+.download-details .copy { padding: 0; width: 25px; min-width: 25px; height: 25px; color: var(--muted); background: transparent; }
+.download-details button:hover { color: var(--accent); background: #ff91591a; }
+.notice { display: flex; flex-direction: column; align-items: center; gap: 16px; color: var(--muted); padding-top: 90px; }
+.activity {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 24px;
+  padding: 14px 20px;
+  background: var(--surface);
+  border-radius: 11px;
+}
 .summary { gap: 16px; flex-wrap: wrap; }
-.progress { font-weight: 600; }
-.size, .remaining, .key { color: #7a8291; }
-.speed { gap: 4px; }
-.down { margin-left: auto; color: #2764e7; }
-.up { color: #119668; }
-.track { margin-top: 12px; height: 6px; background: #e8edf5; border-radius: 4px; overflow: hidden; }
-.fill { height: 100%; background: #3774ee; border-radius: inherit; }
-.fill.complete { background: #2ab383; }
-.fields { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 15px 20px; }
-.fields .key { font-size: 12px; margin-bottom: 3px; }
-.value { overflow-wrap: anywhere; user-select: text; }
-.path { gap: 12px; min-height: 33px; }
-.path .key { flex: 0 0 64px; }
-@container (max-width: 690px) {
-  header { flex-direction: column; align-items: flex-start; gap: 12px; }
+.summary strong { font-size: 15px; font-weight: 600; }
+.key, .size, .eta { color: var(--muted); }
+.eta { margin-left: auto; }
+.track { margin-top: 10px; height: 5px; background: #383d47; border-radius: 4px; overflow: hidden; }
+.fill { height: 100%; background: var(--accent); border-radius: inherit; }
+.complete .fill { background: var(--good); }
+.paused .fill { background: var(--muted); }
+.rates { gap: 24px; border-left: 1px solid var(--line); padding-left: 24px; }
+.rates > div { min-width: 102px; }
+.rates .key { gap: 4px; font-size: 12px; margin-bottom: 2px; }
+.rates strong { font-size: 15px; font-weight: 600; }
+.down { color: var(--accent); }
+.up { color: var(--good); }
+.group { padding-block: 16px 13px; }
+.group + .group { border-top: 1px solid var(--line); }
+h2 { margin: 0 0 9px; font-size: 15px; font-weight: 600; }
+h2 svg { color: var(--muted); }
+dl, dd { margin: 0; }
+.fields { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 20px; }
+.fields > div, .path { min-height: 28px; }
+.fields .key, .path .key { flex: 0 0 61px; }
+.value { color: #d9dce4; overflow-wrap: anywhere; user-select: text; }
+@container (max-width: 940px) {
   .fields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .summary { gap: 10px; }
-  .down { margin-left: 0; }
 }
-@container (max-width: 505px) {
+@container (max-width: 740px) {
+  header { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .activity { grid-template-columns: 1fr; gap: 16px; padding: 15px; }
+  .rates { border: 0; padding: 0; }
   .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .path { margin-top: 8px; }
+  .summary { gap: 10px; }
+}
+@container (max-width: 480px) {
+  .title h1 { font-size: 17px; }
+  .fields { gap: 12px; }
+  .fields > div { display: block; }
+  .fields .key { font-size: 12px; margin-bottom: 3px; }
+  .path { margin-top: 9px; align-items: flex-start; }
+  .eta { margin-left: 0; }
 }
 </style>

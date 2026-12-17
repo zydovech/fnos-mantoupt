@@ -33,7 +33,7 @@
 						@tap="onItemTap(item)"
 					>
 						<view class="item-poster-container">
-							<image class="item-poster" :src="item.poster" mode="aspectFill"></image>
+							<img class="item-poster" :src="item.poster" alt="" decoding="async" loading="lazy" @error.once="$event.target.src = '/app/mantoupt/static/placeholder.svg'" />
 							<view class="item-rating-overlay" v-if="item.rating">
 								<view class="item-rating-badge">
 									<text class="item-rating-value">{{ item.rating }}</text>

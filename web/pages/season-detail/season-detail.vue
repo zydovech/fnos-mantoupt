@@ -10,7 +10,7 @@
 		<view v-if="seasonDetail && !loading" class="season-content">
 			<view class="season-info-card">
 				<view class="season-poster-container" v-if="seasonDetail.poster">
-					<image class="season-poster" :src="seasonDetail.poster" mode="aspectFill"></image>
+					<img class="season-poster" :src="seasonDetail.poster" alt="" decoding="async" @error.once="$event.target.src = '/app/mantoupt/static/placeholder.svg'" />
 				</view>
 				<view class="season-info">
 				<text v-if="seriesTitle" class="season-air-date">{{ seriesTitle }}</text>
@@ -51,7 +51,7 @@
 						@tap="onEpisodeTap(episode)"
 					>
 						<view class="episode-still-container" v-if="episode.stillPath">
-							<image class="episode-still" :src="episode.stillPath" mode="aspectFill"></image>
+							<img class="episode-still" :src="episode.stillPath" alt="" decoding="async" loading="lazy" @error.once="$event.target.src = '/app/mantoupt/static/placeholder.svg'" />
 							<view class="episode-number-badge">
 								<text class="episode-number-text">E{{ episode.episodeNumber }}</text>
 							</view>

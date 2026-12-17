@@ -18,7 +18,7 @@ async function submit() {
 			title: '添加到 qBittorrent',
 			content: [item.name, [item.formattedSize, category].filter(Boolean).join(' · ')].join('\n'),
 			confirmText: '添加下载',
-			confirmColor: '#2764e7'
+			confirmColor: '#ff9159'
 		})
 		if (!decision.confirm) return
 		const result = await props.api.downloadTorrent(item)

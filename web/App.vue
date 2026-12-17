@@ -11,38 +11,52 @@ export default {
 
 <style>
 @import "./static/styles/library.css";
+:root {
+  color-scheme: dark;
+  --bg: #111317;
+  --surface: #1c1f25;
+  --raised: #282c34;
+  --ink: #f4f5f7;
+  --muted: #9ba2b0;
+  --line: #2c3037;
+  --accent: #ff9159;
+  --good: #50d6ad;
+  --gutter: clamp(22px, 2.55vw, 44px);
+  --primary-color: var(--accent);
+  --nav-height: 60px;
+}
 html, body, uni-page-body {
-  --sidebar: 172px;
-  --primary-color: #2764e7;
-  --window-bottom: 0px !important;
-  color: #20242e;
-  background: white;
-  font: 14px/1.5 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  font: 14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
   font-variant-numeric: tabular-nums;
   text-rendering: optimizeLegibility;
 }
-#app { margin-left:var(--sidebar); }
-uni-app, uni-page, uni-page-wrapper { --window-bottom: 0px !important; }
+#app { padding-top: var(--nav-height); box-sizing: border-box; }
+#navigation:has(.backbar) + #app { padding-top: calc(var(--nav-height) + 40px); }
+html,body,uni-app,uni-page,uni-page-body,uni-page-wrapper { --window-bottom: 0px !important; }
 uni-tabbar, uni-page-head { display: none !important; }
 uni-button::after { border: none; }
 uni-button, select, input, textarea { font-family: inherit; }
-uni-button:not([disabled]), [role=button], select, a { cursor:pointer; }
+uni-button:not([disabled]), [role=button], [role=link], select, a { cursor:pointer; }
 input,textarea { user-select:text; }
-:focus-visible { outline:2px solid #8ab6ff; outline-offset:2px; }
-::-webkit-scrollbar { width:7px; height:7px; }
-::-webkit-scrollbar-thumb { border-radius:8px; background: #ccd2dc; }
+.uni-input-placeholder, .uni-textarea-placeholder { color:#848b99; }
+:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+input:focus-visible,textarea:focus-visible { outline:none; }
+::-webkit-scrollbar { width:6px; height:6px; }
+::-webkit-scrollbar-thumb { border-radius:8px; background:#40444d; }
 ::-webkit-scrollbar-track { background:transparent; }
-#navigation:has(.backbar) + #app { padding-top:48px; box-sizing:border-box; }
-uni-modal .uni-modal { border-radius:12px; max-width:396px; text-align:left; padding:22px; box-sizing:border-box; }
+uni-modal .uni-mask { background:#03050999; backdrop-filter:blur(5px); }
+uni-modal .uni-modal { border-radius:16px; max-width:430px; text-align:left; padding:24px; box-sizing:border-box; color:var(--ink); background:var(--surface); border:1px solid #ffffff17; box-shadow:0 16px 50px #0006; }
 uni-modal .uni-modal__hd { padding:0; }
-uni-modal .uni-modal__title { font-size:16px; font-weight:600; }
-uni-modal .uni-modal__bd { padding:14px 0 22px; color:#566077; font-size:14px; line-height:1.6; overflow-wrap:anywhere; }
-uni-modal .uni-modal__ft { justify-content:flex-end; line-height:32px; font-size:14px; gap:10px; }
-uni-modal .uni-modal__btn { flex:none; border:1px solid #d8dce5; border-radius:6px; padding:0 16px; cursor:pointer; }
+uni-modal .uni-modal__title { font-size:17px; color:var(--ink); font-weight:600; }
+uni-modal .uni-modal__bd { padding:14px 0 22px; color:#c7cbd4; font-size:14px; line-height:1.65; overflow-wrap:anywhere; white-space:pre-line; }
+uni-modal .uni-modal__ft { justify-content:flex-end; line-height:34px; font-size:14px; gap:10px; }
+uni-modal .uni-modal__btn { color:var(--ink) !important; background:var(--raised); flex:none; border-radius:8px; padding:0 16px; cursor:pointer; }
+uni-modal .uni-modal__btn_primary { color:#24140b !important; background:var(--accent); font-weight:600; }
+uni-modal .uni-modal__btn_primary[style*="255, 136, 134"] { background:#ff8886; }
+uni-modal .uni-modal__btn:hover { filter:brightness(1.13); }
 uni-modal .uni-modal__ft::after, uni-modal .uni-modal__btn::after { display:none; }
-@media(max-width:700px){
-  html,body,uni-page-body{--sidebar:0px}
-  #app {padding-top:48px;box-sizing:border-box}
-}
-@media(prefers-reduced-motion:reduce){*{animation-duration:0.01ms!important;transition-duration:0.01ms!important}}
+@media(max-width:700px){:root{--gutter:16px;--nav-height:54px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:0.01ms!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}
 </style>

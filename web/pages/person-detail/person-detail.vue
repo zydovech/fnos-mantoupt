@@ -10,7 +10,7 @@
 		<view v-if="personDetail && !loading" class="person-content">
 			<view class="person-info-card">
 				<view class="person-photo-container">
-					<image class="person-photo" :src="personDetail.photo" mode="aspectFill"></image>
+					<img class="person-photo" :src="personDetail.photo" alt="" decoding="async" @error.once="$event.target.src = '/app/mantoupt/static/placeholder.svg'" />
 				</view>
 				<view class="person-info">
 					<text class="person-name">{{ personDetail.name }}</text>
@@ -57,7 +57,7 @@
 							@tap="onMovieTap(movie)"
 						>
 							<view class="work-poster-container">
-								<image class="work-poster" :src="movie.poster" mode="aspectFill"></image>
+								<img class="work-poster" :src="movie.poster" alt="" decoding="async" loading="lazy" @error.once="$event.target.src = '/app/mantoupt/static/placeholder.svg'" />
 								<view class="work-rating" v-if="movie.rating">
 									<text class="rating-value">{{ movie.rating }}</text>
 								</view>
@@ -81,7 +81,7 @@
 							@tap="onTVShowTap(show)"
 						>
 							<view class="work-poster-container">
-								<image class="work-poster" :src="show.poster" mode="aspectFill"></image>
+								<img class="work-poster" :src="show.poster" alt="" decoding="async" loading="lazy" @error.once="$event.target.src = '/app/mantoupt/static/placeholder.svg'" />
 								<view class="work-rating" v-if="show.rating">
 									<text class="rating-value">{{ show.rating }}</text>
 								</view>
@@ -104,7 +104,7 @@
 							class="photo-item"
 							@tap="previewPhoto(index)"
 						>
-							<image class="photo-image" :src="photo" mode="aspectFill"></image>
+							<img class="photo-image" :src="photo" alt="" decoding="async" loading="lazy" @error.once="$event.target.src = '/app/mantoupt/static/placeholder.svg'" />
 						</view>
 					</view>
 				</scroll-view>

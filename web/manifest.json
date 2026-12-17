@@ -1,8 +1,8 @@
 {
   "name": "馒头 PT",
   "appid": "__UNI__MANTOUPT",
-  "versionName": "1.0.2",
-  "versionCode": "102",
+  "versionName": "1.1.0",
+  "versionCode": "110",
   "vueVersion": "3",
   "uniStatistics": { "enable": false },
   "h5": {

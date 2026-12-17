@@ -1,7 +1,7 @@
 <script setup>
-import { shallowRef } from 'vue'
+import { computed, shallowRef } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
-import { Eye, ListFilter, Pencil, Plus, Rss, Trash2 } from 'lucide-vue-next'
+import { Eye, Workflow, Pencil, Plus, Rss, Trash2 } from 'lucide-vue-next'
 import { QBAPI } from '@/utils/qb-api.js'
 import RulePreview from './RulePreview.vue'
 
@@ -10,6 +10,8 @@ const loading = shallowRef(false)
 const error = shallowRef('')
 const rules = shallowRef([])
 const preview = shallowRef('')
+
+const enabledCount = computed(() => rules.value.filter(rule => rule.enabled).length)
 
 onShow(loadRules)
 
@@ -66,17 +68,11 @@ function manageFeeds() {
   <view class="subscriptions">
     <view class="sub-toolbar">
       <text class="sub-heading">自动下载</text>
+      <text v-if="rules.length && !error" class="sub-count">已启用 {{ enabledCount }} / {{ rules.length }}</text>
       <view class="sub-actions">
-        <button class="sub-btn" @click="manageFeeds"><Rss :size="15" /> RSS 订阅</button>
+        <button class="sub-btn source" aria-label="RSS 订阅" @click="manageFeeds"><Rss :size="15" /><text>RSS 订阅</text></button>
         <button class="sub-btn primary" @click="editRule()"><Plus :size="16" /> 新建规则</button>
       </view>
-    </view>
-    <view class="sub-row labels">
-      <text>规则名称</text>
-      <text>状态</text>
-      <text class="conditions">匹配条件</text>
-      <text class="category">分类与路径</text>
-      <text class="sub-row-actions">操作</text>
     </view>
     <view v-if="error" class="sub-state">
       <text>{{ error }}</text>
@@ -84,28 +80,40 @@ function manageFeeds() {
     </view>
     <view v-else-if="loading" class="sub-state">正在读取规则…</view>
     <view v-else-if="!rules.length" class="sub-state">
-      <view class="sub-state-art"><ListFilter :size="34" :stroke-width="1.6" /></view>
+      <view class="sub-state-art"><Workflow :size="34" :stroke-width="1.6" /></view>
       <text class="sub-state-title">暂无自动下载规则</text>
-      <text>新建规则后，qBittorrent 会自动下载符合条件的订阅内容。</text>
+      <text>设置匹配条件，让 qBittorrent 自动下载订阅内容。</text>
     </view>
-    <view v-else v-for="rule in rules" :key="rule.name" class="sub-row">
-      <view class="rule-name" @click="editRule(rule.name)">
-        <view class="sub-row-title sub-elide" :title="rule.name">{{ rule.name }}</view>
-        <view class="sub-muted sub-elide" :title="rule.feeds">{{ rule.feeds || '未选择订阅' }}</view>
+    <view v-else class="sub-collection">
+      <view class="sub-row labels">
+        <text>规则名称</text>
+        <text>状态</text>
+        <text class="conditions">匹配条件</text>
+        <text class="category">分类与路径</text>
+        <text class="sub-row-actions">操作</text>
       </view>
-      <view class="status" :class="{ enabled: rule.enabled }">{{ rule.enabled ? '已启用' : '已停用' }}</view>
-      <view class="conditions sub-elide">
-        <view v-for="condition in rule.conditions" :key="condition" :title="condition" class="sub-elide">{{ condition }}</view>
-        <text v-if="!rule.conditions.length" class="sub-muted">全部文章</text>
-      </view>
-      <view class="category sub-elide">
-        <view class="sub-elide" :title="rule.category">{{ rule.category }}</view>
-        <view v-if="rule.path" class="sub-muted sub-elide" :title="rule.path">{{ rule.path }}</view>
-      </view>
-      <view class="sub-row-actions">
-        <button class="sub-icon" title="预览匹配" aria-label="预览匹配" @click="preview = rule.name"><Eye :size="17" /></button>
-        <button class="sub-icon" title="编辑规则" aria-label="编辑规则" @click="editRule(rule.name)"><Pencil :size="16" /></button>
-        <button class="sub-icon remove" title="删除规则" aria-label="删除规则" @click="deleteRule(rule.name)"><Trash2 :size="16" /></button>
+      <view v-for="rule in rules" :key="rule.name" class="sub-row">
+        <button class="rule-name" @click="editRule(rule.name)">
+          <view class="rule-symbol"><Workflow :size="18" /></view>
+          <view class="sub-elide">
+            <view class="sub-row-title sub-elide" :title="rule.name">{{ rule.name }}</view>
+            <view class="sub-muted sub-elide" :title="rule.feeds">{{ rule.feeds || '未选择订阅' }}</view>
+          </view>
+        </button>
+        <view class="status" :class="{ enabled: rule.enabled }">{{ rule.enabled ? '已启用' : '已停用' }}</view>
+        <view class="conditions sub-elide">
+          <view v-for="condition in rule.conditions" :key="condition" :title="condition" class="sub-elide">{{ condition }}</view>
+          <text v-if="!rule.conditions.length" class="sub-muted">全部文章</text>
+        </view>
+        <view class="category sub-elide">
+          <view class="sub-elide" :title="rule.category">{{ rule.category }}</view>
+          <view v-if="rule.path" class="sub-muted sub-elide" :title="rule.path">{{ rule.path }}</view>
+        </view>
+        <view class="sub-row-actions">
+          <button class="sub-icon" title="预览匹配" aria-label="预览匹配" @click="preview = rule.name"><Eye :size="17" /></button>
+          <button class="sub-icon" title="编辑规则" aria-label="编辑规则" @click="editRule(rule.name)"><Pencil :size="16" /></button>
+          <button class="sub-icon remove" title="删除规则" aria-label="删除规则" @click="deleteRule(rule.name)"><Trash2 :size="16" /></button>
+        </view>
       </view>
     </view>
     <RulePreview v-if="preview" :api="api" :name="preview" @close="preview = ''" />
@@ -114,23 +122,62 @@ function manageFeeds() {
 
 <style scoped lang="scss">
 @import '../rss-management/subscriptions.scss';
-.sub-row { grid-template-columns: minmax(0, 1.15fr) 72px minmax(0, 1.2fr) minmax(0, 1fr) 102px; }
-.rule-name { cursor: pointer; min-width: 0; }
+.sub-row { grid-template-columns: minmax(0, 1.4fr) 80px minmax(0, 1fr) minmax(0, 1fr) 104px; }
+.rule-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  min-width: 0;
+  padding: 0;
+  text-align: left;
+  margin: 0;
+  color: inherit;
+  line-height: 1.5;
+  background: transparent;
+  &::after { border: none; }
+}
+.rule-symbol {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  color: var(--accent);
+  background: var(--raised);
+}
 .rule-name:hover .sub-row-title { color: var(--accent); }
 .sub-muted { font-size: 12px; margin-top: 3px; }
-.status { display: flex; align-items: center; gap: 6px; color: var(--muted); }
-.status::before { content: ''; width: 6px; height: 6px; background: #aeb5c0; border-radius: 50%; }
-.status.enabled { color: #218963; }
-.status.enabled::before { background: #26b87d; }
-@media (max-width: 900px) {
-  .sub-row { grid-template-columns: minmax(0, 1.1fr) 62px minmax(0, 1fr) 102px; }
+.status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted);
+  background: var(--raised);
+  padding: 3px 9px;
+  width: fit-content;
+  white-space: nowrap;
+  border-radius: 20px;
+}
+.status::before { content: ''; width: 6px; height: 6px; background: currentColor; border-radius: 50%; }
+.status.enabled { color: var(--good); background: color-mix(in srgb, var(--good) 10%, transparent); }
+.conditions { line-height: 1.75; }
+@media (max-width: 820px) {
+  .sub-row { grid-template-columns: minmax(0, 1.15fr) 70px minmax(0, 1fr) 104px; }
   .category { display: none; }
 }
-@media (max-width: 580px) {
-  .sub-row { grid-template-columns: minmax(0, 1fr) 56px 92px; }
+@media (max-width: 610px) {
+  .sub-row { grid-template-columns: minmax(0, 1fr) 68px 92px; }
   .conditions { display: none; }
 }
-@media (max-width: 340px) {
-  .sub-btn { padding: 0 6px; }
+@media (max-width: 490px) {
+  .rule-symbol, .source text, .source uni-text { display: none; }
+}
+@media (max-width: 380px) {
+  .sub-row { grid-template-columns: minmax(0, 1fr) 60px; }
+  .sub-row-actions { grid-column: 1 / -1; justify-content: space-between; }
+  .labels .sub-row-actions { display: none; }
 }
 </style>

@@ -9,8 +9,9 @@
 		</view>
 		<view v-else-if="movieDetail" class="movie-content">
 			<view class="movie-header">
+				<img v-if="movieDetail.backdrop" class="movie-backdrop" :src="movieDetail.backdrop" alt="" decoding="async" @error="$event.target.hidden = true" />
 				<view class="movie-poster-container">
-					<image class="movie-poster" :src="movieDetail.poster" mode="aspectFill"></image>
+					<img class="movie-poster" :src="movieDetail.poster" alt="" decoding="async" @error.once="$event.target.src = '/app/mantoupt/static/placeholder.svg'" />
 					<view class="rating-overlay" v-if="movieDetail.rating">
 						<view class="rating-badge">
 							<text class="rating-value">{{ movieDetail.rating }}</text>
@@ -19,6 +20,7 @@
 				</view>
 				<view class="movie-info">
 					<text class="movie-title" @longpress="copyTitle(movieDetail.title)">{{ movieDetail.title }}</text>
+					<text v-if="movieDetail.originalTitle && movieDetail.originalTitle !== movieDetail.title" class="movie-original">{{ movieDetail.originalTitle }}</text>
 					<view class="date-info">
 						<text class="date-label" v-if="movieDetail.firstAirDate">
 							{{ contentType === 'tv' ? '首播' : '上映' }} {{ movieDetail.firstAirDate }}
@@ -100,11 +102,9 @@
 						@tap="onSeasonTap(season)"
 					>
 						<view class="season-poster" v-if="season.posterPath">
-							<image
+							<img
 								class="season-poster-img"
-								:src="'https://image.tmdb.org/t/p/w200' + season.posterPath"
-								mode="aspectFill"
-							></image>
+								:src="'https://image.tmdb.org/t/p/w185' + season.posterPath" alt="" decoding="async" loading="lazy" @error.once="$event.target.src = '/app/mantoupt/static/placeholder.svg'" />
 						</view>
 						<view class="season-info">
 							<text class="season-name">{{ season.name }}</text>
@@ -130,7 +130,7 @@
 							class="cast-item cast-clickable"
 							@tap="onActorTap(actor)"
 						>
-							<image class="actor-photo" :src="actor.photo" mode="aspectFill"></image>
+							<img class="actor-photo" :src="actor.photo" alt="" decoding="async" loading="lazy" @error.once="$event.target.src = '/app/mantoupt/static/placeholder.svg'" />
 							<text class="actor-name">{{ actor.name }}</text>
 							<text class="actor-character">{{ actor.character }}</text>
 						</view>
@@ -169,7 +169,7 @@
 							@tap="onVideoTap(video)"
 						>
 							<view class="video-thumbnail-container">
-								<image class="video-thumbnail" :src="video.thumbnail" mode="aspectFill"></image>
+								<img class="video-thumbnail" :src="video.thumbnail" alt="" decoding="async" loading="lazy" @error.once="$event.target.src = '/app/mantoupt/static/placeholder.svg'" />
 								<view class="video-play-overlay">
 									<view class="video-play-icon"></view>
 								</view>
@@ -193,7 +193,7 @@
 							@tap="onRecommendationTap(item)"
 						>
 							<view class="recommendation-poster-container">
-								<image class="recommendation-poster" :src="item.poster" mode="aspectFill"></image>
+								<img class="recommendation-poster" :src="item.poster" alt="" decoding="async" loading="lazy" @error.once="$event.target.src = '/app/mantoupt/static/placeholder.svg'" />
 								<view class="recommendation-rating-overlay" v-if="item.rating">
 									<view class="recommendation-rating-badge">
 										<text class="recommendation-rating-value">{{ item.rating }}</text>
@@ -216,7 +216,7 @@
 							@tap="onRecommendationTap(item)"
 						>
 							<view class="recommendation-poster-container">
-								<image class="recommendation-poster" :src="item.poster" mode="aspectFill"></image>
+								<img class="recommendation-poster" :src="item.poster" alt="" decoding="async" loading="lazy" @error.once="$event.target.src = '/app/mantoupt/static/placeholder.svg'" />
 								<view class="recommendation-rating-overlay" v-if="item.rating">
 									<view class="recommendation-rating-badge">
 										<text class="recommendation-rating-value">{{ item.rating }}</text>
@@ -593,6 +593,7 @@ export default {
 				// 基本信息
 				id: data.id,                                        // TMDB ID
 				title: data.title || data.name || '未知标题',        // 标题（电影用title，电视剧用name）
+				originalTitle: data.original_title || data.original_name,
 				year: year || '',                                   // 年份
 
 				// 日期信息

@@ -1,7 +1,7 @@
 <script setup>
 import { computed, shallowRef } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
-import { Star, Copy, Download, ListPlus, UserRound, FileVideo } from 'lucide-vue-next'
+import { Star, Copy, Download, ListPlus, UserRound, FileVideo, ArrowUp, ArrowDown } from 'lucide-vue-next'
 import PTAPI from '../../utils/pt-api.js'
 import TorrentDownload from '../../components/torrent-download.vue'
 
@@ -12,6 +12,11 @@ const movie = shallowRef(null)
 const history = shallowRef(null)
 const error = shallowRef('')
 const favorite = shallowRef(false)
+const posterMissing = shallowRef(false)
+const mediaName = computed(() => {
+  const media = movie.value || torrent.value?.movieInfo
+  return [media?.translatedName, media?.filmName].find(name => name && name !== '未知')
+})
 const cast = computed(() => [...(movie.value?.directors || []), ...(movie.value?.actors || [])])
 const intro = computed(() => movie.value?.intro || torrent.value?.movieInfo?.summary)
 const sections = computed(() => {
@@ -114,31 +119,41 @@ function addRule() {
     <view v-else-if="!torrent" class="pt-state">正在加载种子详情…</view>
     <template v-else>
       <view class="pt-overview">
-        <image v-if="movie?.coverUrl" class="pt-cover" :src="movie.coverUrl" mode="aspectFill" />
-        <view v-else class="pt-file"><FileVideo :size="26" /></view>
-        <view class="pt-caption">
-          <view v-if="movie?.translatedName && movie.translatedName !== '未知'" class="pt-title" @longpress="copyName(movie.translatedName)">
-            {{ movie.translatedName }}
+        <view class="pt-art">
+          <img v-if="movie?.coverUrl && !posterMissing" :src="movie.coverUrl" alt="" referrerpolicy="no-referrer"
+            decoding="async" @error="posterMissing = true" />
+          <view v-else class="pt-file">
+            <FileVideo :size="36" :stroke-width="1.4" />
+            <span v-if="torrent.standard !== '未知'">{{ torrent.standard }}</span>
           </view>
-          <view class="pt-filename" @longpress="copyName(torrent.name)">{{ torrent.name }}</view>
+        </view>
+        <view class="pt-caption">
+          <view class="pt-kicker">
+            <span>{{ torrent.category }}</span>
+            <span v-if="torrent.source && torrent.source !== '未知'">{{ torrent.source }}</span>
+            <span v-if="movie?.year && movie.year !== '未知'">{{ movie.year }}</span>
+          </view>
+          <view class="pt-title" @longpress="copyName(mediaName || torrent.name)">{{ mediaName || torrent.name }}</view>
+          <view v-if="mediaName && torrent.name !== mediaName" class="pt-filename" @longpress="copyName(torrent.name)">{{ torrent.name }}</view>
           <view v-if="torrent.smallDescr" class="pt-small">{{ torrent.smallDescr }}</view>
           <view class="pt-facts">
             <span>{{ torrent.formattedSize }}</span>
-            <span v-if="torrent.standard && torrent.standard !== '未知'">{{ torrent.standard }}</span>
-            <span v-if="torrent.doubanRating">豆瓣 {{ torrent.doubanRating }}</span>
-            <span v-if="torrent.imdbRating">IMDb {{ torrent.imdbRating }}</span>
-            <span class="pt-seeds">做种 {{ torrent.status.seeders }}</span>
+            <span v-if="torrent.standard && torrent.standard !== '未知'" class="pt-quality">{{ torrent.standard }}</span>
+            <span v-if="torrent.doubanRating > 0" class="pt-score">豆瓣 {{ torrent.doubanRating }}</span>
+            <span v-if="torrent.imdbRating > 0" class="pt-score">IMDb {{ torrent.imdbRating }}</span>
+            <span class="pt-seeds"><ArrowUp :size="14" />做种 {{ torrent.status.seeders }}</span>
+            <span><ArrowDown :size="14" />下载 {{ torrent.status.leechers }}</span>
           </view>
         </view>
-      </view>
-      <view class="pt-commands">
-        <TorrentDownload class="pt-button pt-primary" :api="api" :torrent="torrent"><Download :size="15" />添加下载</TorrentDownload>
-        <button class="pt-button" @click="addRule"><ListPlus :size="16" />创建自动下载规则</button>
-        <button class="pt-button" :aria-pressed="favorite" @click="toggleFavorite">
-          <Star :size="15" :fill="favorite ? '#f3b244' : 'none'" :color="favorite ? '#f3b244' : 'currentColor'" />
-          {{ favorite ? '取消收藏' : '收藏' }}
-        </button>
-        <button class="pt-button" @click="copyName(torrent.name)"><Copy :size="15" />复制名称</button>
+        <view class="pt-commands">
+          <TorrentDownload class="pt-button pt-primary" :api="api" :torrent="torrent"><Download :size="16" />添加下载</TorrentDownload>
+          <button class="pt-button" @click="addRule"><ListPlus :size="17" />创建自动下载规则</button>
+          <button class="pt-button" :aria-pressed="favorite" @click="toggleFavorite">
+            <Star :size="15" :fill="favorite ? 'currentColor' : 'none'" />
+            {{ favorite ? '取消收藏' : '收藏' }}
+          </button>
+          <button class="pt-button" @click="copyName(torrent.name)"><Copy :size="15" />复制名称</button>
+        </view>
       </view>
       <view v-for="section in sections" :key="section.title" class="pt-section">
         <view class="pt-label">{{ section.title }}</view>
@@ -152,8 +167,11 @@ function addRule() {
         <view class="pt-label">演职人员</view>
         <view class="pt-credits">
           <view v-for="(person, index) in cast" :key="index" class="pt-person">
-            <image v-if="person.coverUrl" class="pt-face" :src="person.coverUrl" mode="aspectFill" />
-            <view v-else class="pt-face"><UserRound :size="17" /></view>
+            <view class="pt-face">
+              <UserRound :size="18" />
+              <img v-if="person.coverUrl" :src="person.coverUrl" alt="" referrerpolicy="no-referrer" loading="lazy"
+                @error="$event.target.hidden = true" />
+            </view>
             <view>
               <view>{{ person.name }}</view>
               <view class="pt-role">{{ person.character || '演员' }}</view>
@@ -170,36 +188,117 @@ function addRule() {
 </template>
 
 <style scoped>
-.pt-details { background: #fff; padding: 0 22px 20px; color: #20242e; font-size: 13px; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
-.pt-state { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 160px; color: #7a8291; }
-.pt-overview { display: flex; align-items: flex-start; gap: 16px; padding: 22px 0 18px; }
-.pt-cover { width: 86px; height: 124px; border-radius: 6px; flex-shrink: 0; }
-.pt-file,.pt-face { display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-.pt-file { width: 46px; height: 48px; background: #edf4ff; color: #2764e7; border-radius: 7px; }
-.pt-caption { min-width: 0; }
-.pt-title,.pt-filename:first-child { font-size: 18px; font-weight: 600; margin-bottom: 5px; }
-.pt-filename { user-select: text; font-size: 14px; color: #333e51; }
-.pt-small { color: #7a8291; margin-top: 5px; }
-.pt-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; color: #5e6878; margin-top: 9px; }
-.pt-seeds { color: #138957; }
-.pt-commands { display: flex; flex-wrap: wrap; gap: 9px; padding-bottom: 20px; }
-.pt-details .pt-button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; margin: 0; background: white; color: #354054; height: 32px; border: 1px solid #d9dde5; border-radius: 6px; padding: 0 12px; font-size: 13px; line-height: 1.4; cursor: pointer; }
-.pt-details .pt-button:hover { color: #2764e7; border-color: #8eb3f7; }
-.pt-details .pt-primary { background: #2764e7; border-color: #2764e7; color: #fff; }
-.pt-details .pt-primary:hover { background: #1954d3; color: #fff; }
-.pt-section { padding: 17px 0 20px; border-top: 1px solid #e8ebf0; }
-.pt-label { font-size: 14px; font-weight: 600; margin-bottom: 14px; }
-.pt-properties,.pt-credits { display: grid; gap: 13px 18px; grid-template-columns: repeat(auto-fit,minmax(min(100%,230px),1fr)); }
-.pt-field { display: grid; grid-template-columns: 72px 1fr; gap: 7px; user-select: text; }
-.pt-key,.pt-role { color: #7a8291; }
-.pt-person { display: flex; gap: 10px; align-items: center; }
-.pt-face { width: 36px; height: 36px; border-radius: 50%; color: #8894a8; background: #f1f4f8; }
-.pt-role { font-size: 12px; }
-.pt-description { line-height: 1.85; white-space: pre-line; color: #526074; user-select: text; }
-@media (max-width: 600px) {
-  .pt-details { padding-inline: 15px; }
-  .pt-commands { gap: 7px; }
-  .pt-file { display: none; }
+.pt-details {
+  padding: 0 var(--gutter) 24px;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.pt-state,.pt-commands,.pt-facts,.pt-kicker,.pt-person,.pt-facts span { display: flex; align-items: center; }
+.pt-state { justify-content: center; gap: 12px; min-height: 200px; color: var(--muted); }
+.pt-overview {
+  display: grid;
+  grid-template-columns: clamp(132px,13.8vw,168px) minmax(0,1fr);
+  grid-template-rows: auto auto;
+  gap: 20px 26px;
+  padding: 20px 0 26px;
+  align-content: center;
+}
+.pt-art {
+  grid-row: 1 / 3;
+  overflow: hidden;
+  border-radius: 10px;
+  aspect-ratio: 2 / 3;
+  align-self: center;
+  width: 100%;
+  background: var(--surface);
+}
+.pt-art img,.pt-face img { width: 100%; height: 100%; object-fit: cover; object-position: center 35%; }
+.pt-file {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 550;
+  letter-spacing: .05em;
+  background: linear-gradient(145deg, var(--raised), var(--surface));
+}
+.pt-caption { align-self: end; }
+.pt-kicker { gap: 9px; color: var(--muted); font-size: 13px; margin-bottom: 7px; flex-wrap: wrap; }
+.pt-kicker span:first-child { color: var(--accent); font-weight: 550; }
+.pt-kicker span + span::before { content: '·'; margin-right: 9px; color: #6a7280; }
+.pt-title { user-select: text; font-size: clamp(21px,2.4vw,30px); line-height: 1.32; font-weight: 650; }
+.pt-filename,.pt-small { user-select: text; font-size: 13px; margin-top: 6px; color: var(--muted); line-height: 1.55; }
+.pt-filename { color: #c5cbd6; font-size: 14px; }
+.pt-facts { flex-wrap: wrap; gap: 8px 17px; margin-top: 14px; font-size: 13px; }
+.pt-facts span { gap: 3px; }
+.pt-quality { color: #dce0e8; background: var(--raised); font-size: 12px; padding: 2px 7px; border-radius: 4px; }
+.pt-seeds { color: var(--good); }
+.pt-score { color: #ffd16e; }
+.pt-commands { align-self: start; flex-wrap: wrap; gap: 9px; }
+.pt-details .pt-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin: 0;
+  background: var(--surface);
+  color: var(--ink);
+  height: 35px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0 13px;
+  font-size: 13px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.pt-details .pt-button:hover { background: var(--raised); border-color: #494f5b; }
+.pt-details .pt-button[aria-pressed=true] { color: #ffd16e; }
+.pt-details .pt-primary { background: var(--accent); border-color: transparent; color: #24140b; font-weight: 600; }
+.pt-details .pt-primary:hover { background: #ffa378; border-color: transparent; }
+.pt-section { padding: 20px 0 24px; border-top: 1px solid var(--line); }
+.pt-label { font-size: 17px; font-weight: 600; margin-bottom: 16px; }
+.pt-properties,.pt-credits { display: grid; gap: 16px 24px; grid-template-columns: repeat(auto-fit,minmax(min(100%,226px),1fr)); }
+.pt-field { display: grid; grid-template-columns: 64px minmax(0,1fr); gap: 10px; user-select: text; font-size: 13px; }
+.pt-key,.pt-role { color: var(--muted); }
+.pt-person { gap: 12px; }
+.pt-face {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  overflow: hidden;
+  color: var(--muted);
+  background: var(--raised);
+}
+.pt-face img { position: absolute; inset: 0; }
+.pt-role { font-size: 12px; margin-top: 2px; }
+.pt-description { line-height: 1.85; white-space: pre-line; color: #c5cbd6; user-select: text; }
+@media (max-width: 740px) {
+  .pt-overview { grid-template-columns: 102px minmax(0,1fr); gap: 18px; }
+  .pt-commands { grid-column: 1 / -1; gap: 8px; }
+  .pt-art { grid-row: auto; align-self: start; }
+  .pt-caption { align-self: center; }
+  .pt-facts { gap: 6px 10px; }
   .pt-credits { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 520px) {
+  .pt-overview { grid-template-columns: 86px minmax(0,1fr); column-gap: 14px; }
+  .pt-title { font-size: 18px; }
+  .pt-kicker,.pt-filename,.pt-small,.pt-facts { font-size: 12px; }
+  .pt-section { padding: 16px 0; }
+  .pt-commands { display: grid; grid-template-columns: 1fr 1fr; }
+  .pt-properties { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
+  .pt-field { display: flex; flex-direction: column; gap: 4px; }
+  .pt-key { font-size: 12px; }
 }
 </style>

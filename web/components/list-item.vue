@@ -1,14 +1,15 @@
 <script setup>
-import { computed, shallowRef } from 'vue'
-import { Clapperboard, Search, Star } from 'lucide-vue-next'
+import { computed, shallowRef, watch } from 'vue'
+import { Clapperboard, Search, Star, UserRound } from 'lucide-vue-next'
 const props = defineProps({ item: {type: Object, required:true} })
 defineEmits(['item-tap', 'item-longpress'])
 const missing = shallowRef(false)
+watch(() => props.item.poster, () => { missing.value = false })
 const person = computed(() => props.item.media_type === 'person')
 const subtitle = computed(() => {
   const item = props.item
   const type = item.mediaType === 'movie' || item.media_type === 'movie' ? '电影' : '剧集'
-  return person.value ? item.department || '人物' : [item.airDate || item.year, type].filter(Boolean).join('  ')
+  return person.value ? item.department || '人物' : [item.airDate || item.year, type].filter(Boolean).join(' · ')
 })
 
 function search() {
@@ -25,30 +26,107 @@ function search() {
 </script>
 <template>
   <article class="cover" :title="item.knownFor || item.description" tabindex="0"
-    @click="$emit('item-tap', item)" @keydown.enter.self="$emit('item-tap',item)"
-    @longpress="$emit('item-longpress',item.title)">
+    @click="$emit('item-tap', item)" @keydown.enter.self="$emit('item-tap', item)"
+    @longpress="$emit('item-longpress', item.title)">
     <div class="art">
-      <Clapperboard v-if="missing || !item.poster || item.poster.includes('placeholder')" :size="30" />
-      <img v-else :src="item.poster" alt="" loading="lazy" @error="missing=true">
-      <span v-if="item.rating" class="rating"><Star :size="11" fill="#ffcc48" color="#ffcc48" />{{ item.rating }}</span>
-      <a v-if="!person" href="#" aria-label="搜索 PT 资源" title="搜索 PT 资源" @click.stop.prevent="search"><Search :size="16"/></a>
+      <img v-if="!missing && item.poster && !item.poster.includes('placeholder')" :src="item.poster"
+        alt="" loading="lazy" decoding="async" @error="missing = true">
+      <div v-else class="missing">
+        <UserRound v-if="person" :size="28" /><Clapperboard v-else :size="28" />
+        <span>{{ item.title }}</span>
+      </div>
+      <span v-if="item.rating && Number(item.rating) > 0" class="rating"><Star :size="12" fill="currentColor" />{{ item.rating }}</span>
+      <a v-if="!person" href="#" aria-label="搜索 PT 资源" title="搜索 PT 资源" @click.stop.prevent="search">
+        <Search :size="16" />
+      </a>
     </div>
     <strong :title="item.title">{{ item.title }}</strong>
     <small>{{ subtitle }}</small>
   </article>
 </template>
+
 <style scoped>
-.cover{min-width:0;cursor:pointer;display:block}
-.art{position:relative;aspect-ratio:2/3;overflow:hidden;border-radius:7px;background:#eef2f7;color:#b9c5d5;display:grid;place-items:center}
-.art img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
-.rating,.art a{position:absolute;display:flex;gap:4px;align-items:center;justify-content:center;z-index:1}
-.rating{left:7px;bottom:7px;font-size:12px;font-weight:600;padding:1px 6px;border-radius:4px;color:white;background:#111827c9}
-.art a{top:7px;right:7px;width:30px;height:30px;color:#fff;background:#172234ce;border-radius:50%;opacity:0}
-.cover:hover a,.cover:focus-within a{opacity:1}
-.art a:hover{background:#2764e7}
-strong,small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
-strong{margin-top:8px;font-size:14px;font-weight:550}
-.cover:hover strong{color:#2764e7}
-small{color:#7a8291;font-size:12px;margin-top:2px;white-space:pre}
-@media(hover:none){.art a{opacity:1}}
+.cover { min-width: 0; cursor: pointer; color: var(--ink); border-radius: 9px; }
+.art {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border-radius: 9px;
+  isolation: isolate;
+  background: var(--surface);
+}
+.art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1px solid rgb(255 255 255 / 7%);
+  background: linear-gradient(to top, rgb(7 8 12 / 50%), transparent 24%);
+  pointer-events: none;
+}
+.art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 36%;
+  display: block;
+  transition: transform .22s ease;
+}
+.missing {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 14px;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.missing span { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.rating,.art a {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+}
+.rating {
+  left: 9px;
+  bottom: 8px;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 650;
+  color: white;
+  text-shadow: 0 1px 4px #101115;
+  font-variant-numeric: tabular-nums;
+}
+.rating svg { color: #ffd16e; }
+.art a {
+  top: 8px;
+  right: 8px;
+  width: 31px;
+  height: 31px;
+  color: var(--ink);
+  background: rgb(17 19 23 / 80%);
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity .18s;
+}
+.cover:hover a,.cover:focus-within a { opacity: 1; }
+.cover:hover img { transform: scale(1.035); }
+.art a:hover,.art a:focus-visible { background: var(--accent); color: #24140b; }
+strong,small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+strong { margin-top: 10px; font-size: 14px; font-weight: 550; line-height: 20px; }
+.cover:hover strong,.cover:focus-within strong { color: var(--accent); }
+small { color: var(--muted); font-size: 12px; margin-top: 3px; line-height: 17px; }
+@media (hover: none) { .art a { opacity: 1; } }
+@media (max-width: 600px) {
+  strong { font-size: 13px; margin-top: 7px; }
+  .rating { font-size: 12px; left: 7px; bottom: 6px; }
+  .art a { top: 5px; right: 5px; width: 28px; height: 28px; }
+}
 </style>

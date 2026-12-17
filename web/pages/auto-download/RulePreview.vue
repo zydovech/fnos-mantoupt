@@ -26,8 +26,8 @@ onMounted(async () => {
         <view v-if="!result" class="sub-state">正在匹配…</view>
         <view v-else-if="!result.success" class="sub-state sub-error">{{ result.message }}</view>
         <view v-else-if="!result.data.length" class="sub-state">
-          <ListFilter :size="32" />
-          暂无匹配的文章
+          <view class="sub-state-art"><ListFilter :size="30" /></view>
+          <text class="sub-state-title">暂无匹配的文章</text>
         </view>
         <ArticleList v-else :articles="result.data" />
       </view>
@@ -41,9 +41,8 @@ onMounted(async () => {
 
 <style scoped lang="scss">
 @import '../rss-management/subscriptions.scss';
-.preview { width: 640px; }
-.sub-modal-head { border-bottom: 1px solid var(--line); }
-.sub-modal-foot { display: flex; align-items: center; }
+.preview { width: 690px; }
+.sub-modal-foot { display: flex; align-items: center; padding-top: 16px; border-top: 1px solid var(--line); }
 .sub-modal-foot .sub-btn { margin-left: auto; }
-.preview .sub-state { padding: 56px 18px; }
+.preview .sub-state { min-height: 210px; padding: 12px 18px; }
 </style>

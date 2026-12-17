@@ -1,0 +1,131 @@
+<script setup>
+import { computed, nextTick, onMounted, onUnmounted, shallowRef } from 'vue'
+import { ChevronLeft, ChevronRight, Search, Star } from 'lucide-vue-next'
+import { TMDBAPI } from '../utils/api.js'
+
+defineEmits(['pick'])
+const kind = shallowRef('movie')
+const items = shallowRef({})
+const posters = computed(() => items.value[kind.value])
+const first = computed(() => posters.value?.find(item => item.backdrop_path))
+const reel = shallowRef(null)
+const atStart = shallowRef(true)
+const atEnd = shallowRef(false)
+const types = [['movie', '电影'], ['tvshow', '剧集']]
+const base = TMDBAPI.imageBaseUrl
+let observer
+
+async function show(type) {
+  kind.value = type
+  if (!items.value[type]?.length) {
+    try {
+      const data = await (type === 'movie' ? TMDBAPI.getTrendingMoviesWeek() : TMDBAPI.getTrendingTVWeek())
+      items.value = { ...items.value, [type]: data.results.filter(item => item.poster_path && (item.title || item.name)) }
+    } catch {
+      items.value = { ...items.value, [type]: [] }
+    }
+  }
+  await nextTick()
+  if (type !== kind.value || !reel.value) return
+  reel.value.scrollLeft = 0
+  measure()
+}
+function measure() {
+  const track = reel.value
+  if (!track) return
+  atStart.value = track.scrollLeft < 2
+  atEnd.value = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2
+}
+function slide(direction) {
+  reel.value.scrollBy({ left: direction * reel.value.clientWidth })
+}
+onMounted(() => {
+  observer = new ResizeObserver(measure)
+  observer.observe(reel.value)
+  show(kind.value)
+})
+onUnmounted(() => observer.disconnect())
+</script>
+
+<template>
+  <section class="spotlight">
+    <div v-if="first" class="mood" :style="{ backgroundImage:'url(' + base + '/w780' + first.backdrop_path + ')' }"></div>
+    <div class="spot-head">
+      <h2>本周热门</h2>
+      <div class="types">
+        <a v-for="[id,label] in types" :key="id" href="#" :aria-current="kind === id ? 'true' : undefined"
+          @click.prevent="show(id)">{{ label }}</a>
+      </div>
+      <a v-if="!atStart || !atEnd" class="prev" href="#" aria-label="上一组" :aria-disabled="atStart" @click.prevent="slide(-1)"><ChevronLeft :size="17" /></a>
+      <a v-if="!atStart || !atEnd" class="next" href="#" aria-label="下一组" :aria-disabled="atEnd" @click.prevent="slide(1)"><ChevronRight :size="17" /></a>
+    </div>
+    <div ref="reel" class="reel" @scroll.passive="measure">
+      <template v-if="!posters"><div v-for="n in 12" :key="n" class="shell"></div></template>
+      <a v-else v-for="item in posters" :key="item.id" href="#" class="poster"
+        :title="'搜索《' + (item.title || item.name) + '》'" @click.prevent="$emit('pick', item.title || item.name, kind)">
+        <div class="art">
+          <img :src="base + '/w342' + item.poster_path" alt="" loading="lazy" referrerpolicy="no-referrer"
+            @error="$event.target.hidden = true" />
+          <span v-if="item.vote_average > 0" class="rating"><Star :size="11" fill="currentColor" :stroke-width="1.5" />{{ item.vote_average.toFixed(1) }}</span>
+          <span class="overlay"><Search :size="22" /></span>
+        </div>
+        <span class="caption">{{ item.title || item.name }}</span>
+      </a>
+    </div>
+    <a v-if="posters && !posters.length" class="failed" href="#" @click.prevent="show(kind)">热门海报暂时不可用，点击重试</a>
+  </section>
+</template>
+
+<style scoped>
+.spotlight { margin:24px 0 26px; }
+.mood { position:absolute; inset:0 0 auto; height:360px; background-size:cover; background-position:50% 35%; opacity:.24; mask-image:linear-gradient(black 0%,transparent 96%); filter:blur(38px) saturate(1.4); pointer-events:none; z-index:-1; }
+.spot-head,.types,.spot-head a,.rating,.overlay,.failed { display:flex; align-items:center; justify-content:center; }
+.spot-head { gap:8px; margin-bottom:15px; }
+h2 { font-weight:650; font-size:19px; letter-spacing:.02em; margin:0; }
+a { text-decoration:none; color:var(--muted); }
+a:hover { color:var(--ink); }
+.types { margin:0 auto 0 11px; gap:2px; background:#0f111680; padding:3px; border-radius:9px; }
+.types a { padding:0 13px; font-size:13px; line-height:24px; border-radius:6px; }
+.types a[aria-current] { color:var(--ink); font-weight:500; background:#ffffff20; box-shadow:0 1px 4px #0002; }
+.prev,.next { width:27px; height:27px; border-radius:50%; color:#dddfe4; background:#ffffff0e; border:1px solid #ffffff10; }
+.prev:hover,.next:hover { background:#ffffff24; }
+a[aria-disabled=true] { opacity:.36; pointer-events:none; }
+.reel {
+  --number:7;
+  --gap:16px;
+  display:grid;
+  grid-auto-flow:column;
+  grid-auto-columns:calc((100% + var(--gap)) / var(--number) - var(--gap));
+  gap:var(--gap);
+  overflow-x:auto;
+  scroll-snap-type:x mandatory;
+  scrollbar-width:none;
+  scroll-behavior:smooth;
+}
+.poster { min-width:0; scroll-snap-align:start; color:#e4e6ec; }
+.art,.shell { position:relative; aspect-ratio:2/3; background:var(--surface) url('../static/placeholder.svg') center/cover; border-radius:10px; overflow:hidden; }
+.art img { width:100%; height:100%; object-fit:cover; transition:transform .32s; }
+.rating { position:absolute; top:8px; right:8px; font-size:12px; font-weight:630; background:#0d1017c9; color:#fff; gap:4px; padding:1px 6px; border-radius:5px; backdrop-filter:blur(6px); }
+.rating svg { color:#ffd369; }
+.caption { display:block; padding-top:9px; font-size:14px; font-weight:500; text-overflow:ellipsis; overflow:hidden; white-space:nowrap; }
+.overlay { position:absolute; inset:0; background:linear-gradient(transparent,#0a0d1655,#0a0d16a0); color:white; opacity:0; transition:opacity .2s; }
+.poster:is(:hover,:focus-visible) .overlay { opacity:1; }
+.poster:is(:hover,:focus-visible) img { transform:scale(1.055); }
+.poster:is(:hover,:focus-visible) .caption { color:var(--accent); }
+.failed { min-height:50px; font-size:13px; }
+@media(min-width:1230px){.reel{--number:8}}
+@media(min-width:1480px){.reel{--number:9;--gap:20px}}
+@media(max-width:980px){.reel{--number:6;--gap:14px}}
+@media(max-width:810px){.reel{--number:5;--gap:12px}}
+@media(max-width:660px){.reel{--number:4}}
+@media(max-width:520px){
+  .spotlight{margin:20px 0}
+  .reel{--number:3;--gap:10px}
+  h2{font-size:17px}
+  .caption{padding-top:7px;font-size:13px}
+  .spot-head{margin-bottom:12px}
+  .types{margin-left:4px}
+  .types a{padding:0 10px}
+  .rating{top:6px;right:6px;font-size:11px}
+}
+</style>

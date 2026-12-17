@@ -1,7 +1,7 @@
 <script setup>
 import { shallowRef } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
-import { Newspaper, RefreshCw } from 'lucide-vue-next'
+import { ArrowDownWideNarrow, Newspaper, RefreshCw } from 'lucide-vue-next'
 import { QBAPI } from '@/utils/qb-api.js'
 import { newestFirst } from './format.js'
 import ArticleList from './ArticleList.vue'
@@ -68,13 +68,10 @@ async function downloadArticle(article) {
   <view class="subscriptions">
     <view class="sub-toolbar">
       <text class="sub-heading sub-elide" :title="feedName">{{ feedName }}</text>
+      <text v-if="articles.length" class="sub-count">{{ articles.length }} 篇文章</text>
       <view class="sub-actions">
         <button class="sub-btn" :disabled="loading" @click="loadArticles(true)"><RefreshCw :size="15" /> 刷新订阅</button>
       </view>
-    </view>
-    <view class="sub-row labels">
-      <text>文章列表 · {{ articles.length }}</text>
-      <text>按发布时间倒序</text>
     </view>
     <view v-if="error" class="sub-state">
       <text>{{ error }}</text>
@@ -86,11 +83,18 @@ async function downloadArticle(article) {
       <text class="sub-state-title">暂无文章</text>
       <text>刷新订阅，检查有没有新内容。</text>
     </view>
-    <ArticleList v-else :articles="articles" downloadable :submitting="submitting" @download="downloadArticle" />
+    <view v-else class="sub-collection">
+      <view class="sub-row labels">
+        <text>订阅内容</text>
+        <view class="order"><ArrowDownWideNarrow :size="14" /> 最新发布在前</view>
+      </view>
+      <ArticleList :articles="articles" downloadable :submitting="submitting" @download="downloadArticle" />
+    </view>
   </view>
 </template>
 
 <style scoped lang="scss">
 @import '../rss-management/subscriptions.scss';
 .sub-row { display: flex; justify-content: space-between; }
+.order { display: flex; align-items: center; gap: 6px; }
 </style>

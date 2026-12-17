@@ -1,6 +1,12 @@
 {
   "pages": [
     {
+      "path": "pages/search/search",
+      "style": {
+        "navigationBarTitleText": "搜索资源"
+      }
+    },
+    {
       "path": "pages/download/download",
       "style": {
         "navigationBarTitleText": "下载任务"
@@ -16,12 +22,6 @@
       "path": "pages/anime/anime",
       "style": {
         "navigationBarTitleText": "番剧"
-      }
-    },
-    {
-      "path": "pages/search/search",
-      "style": {
-        "navigationBarTitleText": "搜索资源"
       }
     },
     {
@@ -111,18 +111,18 @@
   ],
   "globalStyle": {
     "navigationStyle": "custom",
-    "backgroundColor": "#ffffff",
+    "backgroundColor": "#111317",
     "navigationBarTitleText": "馒头 PT"
   },
   "tabBar": {
     "list": [
       {
-        "pagePath": "pages/download/download",
-        "text": "下载任务"
-      },
-      {
         "pagePath": "pages/search/search",
         "text": "搜索资源"
+      },
+      {
+        "pagePath": "pages/download/download",
+        "text": "下载任务"
       },
       {
         "pagePath": "pages/ranking/ranking",

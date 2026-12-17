@@ -9,7 +9,7 @@
 		</view>
 		<view v-if="episodeDetail && !loading" class="episode-content">
 			<view class="episode-still-large" v-if="episodeDetail.stillPath">
-				<image class="still-image" :src="episodeDetail.stillPath" mode="aspectFill"></image>
+				<img class="still-image" :src="episodeDetail.stillPath" alt="" decoding="async" @error.once="$event.target.src = '/app/mantoupt/static/placeholder.svg'" />
 				<view class="episode-badge">
 					<text class="badge-text" v-if="episodeDetail.seasonNumber === 0">
 						特别篇 E{{ episodeDetail.episodeNumber }}
@@ -51,7 +51,7 @@
 							class="cast-item cast-clickable"
 							@tap="onActorTap(actor)"
 						>
-							<image class="actor-photo" :src="actor.photo" mode="aspectFill"></image>
+							<img class="actor-photo" :src="actor.photo" alt="" decoding="async" loading="lazy" @error.once="$event.target.src = '/app/mantoupt/static/placeholder.svg'" />
 							<text class="actor-name">{{ actor.name }}</text>
 							<text class="actor-character">{{ actor.character }}</text>
 						</view>
@@ -68,7 +68,7 @@
 							class="cast-item cast-clickable"
 							@tap="onActorTap(actor)"
 						>
-							<image class="actor-photo" :src="actor.photo" mode="aspectFill"></image>
+							<img class="actor-photo" :src="actor.photo" alt="" decoding="async" loading="lazy" @error.once="$event.target.src = '/app/mantoupt/static/placeholder.svg'" />
 							<text class="actor-name">{{ actor.name }}</text>
 							<text class="actor-character">{{ actor.character }}</text>
 						</view>
@@ -99,7 +99,7 @@
 							class="image-item"
 							@tap="previewImage(index)"
 						>
-							<image class="still-thumbnail" :src="image" mode="aspectFill"></image>
+							<img class="still-thumbnail" :src="image" alt="" decoding="async" loading="lazy" @error.once="$event.target.src = '/app/mantoupt/static/placeholder.svg'" />
 						</view>
 					</view>
 				</scroll-view>

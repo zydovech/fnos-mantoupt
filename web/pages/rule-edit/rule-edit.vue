@@ -1,7 +1,7 @@
 <script setup>
 import { computed, reactive, shallowRef } from 'vue'
 import { onLoad, onShow } from '@dcloudio/uni-app'
-import { Check, ChevronDown, Plus } from 'lucide-vue-next'
+import { Check, ChevronDown, FolderDown, ListFilter, Plus, Rss } from 'lucide-vue-next'
 import { QBAPI } from '@/utils/qb-api.js'
 import RulePreview from '../auto-download/RulePreview.vue'
 
@@ -149,6 +149,7 @@ async function saveRule() {
     </view>
     <view v-else class="editor">
       <view class="field-group">
+        <view class="section-heading full"><ListFilter :size="17" /> 匹配设置</view>
         <view class="field full">
           <text class="label required">规则名称</text>
           <view class="name-line">
@@ -175,7 +176,8 @@ async function saveRule() {
             :placeholder="form.useRegex ? '输入排除表达式' : '多个关键词用空格分隔'" />
         </view>
       </view>
-      <view class="field-group">
+      <view class="field-group target">
+        <view class="section-heading full"><FolderDown :size="17" /> 下载设置</view>
         <view class="field">
           <text class="label">下载分类</text>
           <view class="select">
@@ -205,10 +207,10 @@ async function saveRule() {
           </view>
         </view>
       </view>
-      <view class="field-group">
+      <view class="field-group sources">
         <view class="field full">
           <view class="keyword-line">
-            <text class="label required">RSS 订阅</text>
+            <view class="section-heading required"><Rss :size="17" /> RSS 订阅</view>
             <text class="sub-muted">已选 {{ form.urls.length }} 项</text>
           </view>
           <view class="feed-choices">
@@ -219,7 +221,10 @@ async function saveRule() {
               </view>
               <text class="sub-elide" :title="feed.name">{{ feed.name }}</text>
             </button>
-            <button v-if="!feeds.length" class="sub-btn" :disabled="saving" @click="addFeed"><Plus :size="15" /> 添加订阅</button>
+            <view v-if="!feeds.length" class="no-feeds">
+              <text class="sub-muted">添加 RSS 订阅后，就可以为规则选择匹配来源。</text>
+              <button class="sub-btn" :disabled="saving" @click="addFeed"><Plus :size="15" /> 添加订阅</button>
+            </view>
           </view>
         </view>
       </view>
@@ -230,22 +235,40 @@ async function saveRule() {
 
 <style scoped lang="scss">
 @import '../rss-management/subscriptions.scss';
-.editor { padding: 0 var(--gutter) 20px; }
+.editor {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(230px, 1fr);
+  grid-template-rows: auto 1fr;
+  gap: 0 18px;
+}
 .field-group {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px 20px;
-  padding: 16px 0;
-  border-top: 1px solid var(--line);
+  align-content: start;
+  gap: 14px 18px;
+  padding: 18px 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px 14px 0 0;
 }
+.section-heading {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 15px;
+  font-weight: 600;
+}
+.section-heading :deep(svg) { color: var(--accent); }
+.target { grid-column: 1; border-top: 0; border-radius: 0 0 14px 14px; }
+.sources { grid-column: 2; grid-row: 1 / 3; border-radius: 14px; }
 .field { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
 .full { grid-column: 1 / -1; }
 .name-line, .keyword-line { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
 .label { display: block; font-weight: 500; line-height: 20px; }
-.required::after { content: ' *'; color: #cf3a43; }
+.required::after { content: ' *'; color: var(--accent); }
 .select { position: relative; }
 .select .sub-field { appearance: none; padding-right: 28px; }
-.select-arrow { pointer-events: none; position: absolute; right: 10px; top: 10px; color: var(--muted); }
+.select-arrow { pointer-events: none; position: absolute; right: 12px; top: 11px; color: var(--muted); }
 .paths { width: 34%; }
 .toggle {
   display: flex;
@@ -253,44 +276,60 @@ async function saveRule() {
   max-width: 100%;
   flex-shrink: 0;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   margin: 0;
   padding: 0;
   background: none;
-  color: inherit;
+  color: var(--muted);
   border: none;
   border-radius: 0;
   font-size: 13px;
   line-height: 20px;
   cursor: pointer;
   &::after { border: none; }
-  &:hover { color: var(--accent); }
+  &:hover { color: var(--ink); }
 }
 .track, .tick { box-sizing: border-box; flex-shrink: 0; }
 .track {
   width: 32px;
   height: 18px;
   border-radius: 9px;
-  background: #c9cfd9;
+  background: var(--raised);
   display: flex;
   align-items: center;
   padding: 2px;
-  &::after { content: ''; width: 14px; height: 14px; border-radius: 50%; background: white; }
-  &.active { justify-content: flex-end; background: var(--accent); }
+  &::after { content: ''; width: 14px; height: 14px; border-radius: 50%; background: var(--muted); }
+  &.active {
+    justify-content: flex-end;
+    background: var(--accent);
+    &::after { background: #24140b; }
+  }
 }
 .tick {
   display: grid;
   place-items: center;
   width: 15px;
   height: 15px;
-  border: 1px solid #c4cbd6;
+  border: 1px solid color-mix(in srgb, var(--muted) 55%, transparent);
   border-radius: 4px;
-  color: white;
+  color: #24140b;
   &.active { background: var(--accent); border-color: var(--accent); }
 }
-.feed-choices { display: flex; flex-wrap: wrap; gap: 4px 22px; }
-.feed-choice { height: 28px; }
+.feed-choices { padding-top: 8px; }
+.feed-choice {
+  text-align: left;
+  width: 100%;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  &:has(.active) { color: var(--ink); }
+}
+.no-feeds { display: flex; align-items: start; flex-direction: column; gap: 16px; }
+.no-feeds .sub-btn { background: var(--raised); }
+@media (max-width: 820px) {
+  .editor { grid-template-columns: minmax(0, 1fr); }
+  .sources { grid-row: auto; grid-column: 1; margin-top: 14px; }
+}
 @media (max-width: 580px) {
-  .field-group { grid-template-columns: minmax(0, 1fr); }
+  .field-group { grid-template-columns: minmax(0, 1fr); padding: 16px; }
 }
 </style>
