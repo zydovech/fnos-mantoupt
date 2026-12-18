@@ -1,6 +1,6 @@
 # 馒头 PT for fnOS
 
-这是一个面向 x86_64 飞牛 NAS 的原生 FPK。飞牛负责安装、启停、桌面入口和登录校验。Go 服务使用独立应用用户运行，通过 Unix Socket 接收飞牛统一网关的请求。界面由 Vue 3 和 uni-app H5 构建，运行时无需 Docker、Node.js 或微信开发者工具。
+这是一个面向 x86_64 飞牛 NAS 的原生 FPK。飞牛负责安装、启停、桌面入口和登录校验。Go 服务使用独立应用用户运行，通过 Unix Socket 接收飞牛统一网关的请求。界面由 Vue 3 和 uni-app H5 构建，运行时无需 Docker 或 Node.js。
 
 在飞牛桌面打开「馒头 PT」，或从同一域名的 `/app/mantoupt/` 访问。仅飞牛管理员可用。管理员共享 NAS 上的一份 PT、TMDB 和 qBittorrent 配置。建议用局域网或配置了可信 HTTPS 的飞牛入口访问。
 
@@ -25,6 +25,7 @@
 ```sh
 npm --prefix web ci --ignore-scripts
 npm --prefix web test
+node --test scripts/import.test.mjs
 go test -race ./...
 go vet ./...
 FNPACK=./tools/fnpack ./scripts/build.sh
@@ -34,14 +35,27 @@ FNPACK=./tools/fnpack ./scripts/build.sh
 
 ## 首次配置
 
-后端固定访问 `http://127.0.0.1:8085`，对应同一台飞牛上的 qBittorrent Web UI。安装包和仓库不包含密钥。新设备首次安装后，在登录该设备的管理员页面里，通过 ego-browser 的 Node 环境调用以下函数。将 page 设为已登录的飞牛页面对象，并传入原小程序配置文件的绝对路径。
+应用连接同一台飞牛上的 qBittorrent Web UI，地址为 `http://127.0.0.1:8085`。升级时保留原有配置，不需要重复导入。
+
+首次安装时，在开发机的仓库目录外创建仅本人可读写的 `credentials.json`。将以下四个空字符串分别填入 qBittorrent 用户名、密码、TMDB API 密钥和馒头 PT API 密钥。
+
+```json
+{
+  "username": "",
+  "password": "",
+  "tmdb": "",
+  "pt": ""
+}
+```
+
+在 Ego 浏览器中以管理员身份登录目标飞牛，确认设备地址，优先使用可信 HTTPS。在 ego-browser 的 Node 环境中，将 `page` 设为该页面对象，把示例的两个路径换成本机绝对路径。
 
 ```js
 const { importSettings } = await import('file:///path/to/fnos-mantoupt/scripts/import.mjs')
-const status = await importSettings(page, '/path/to/private/api-config.js')
+const status = await importSettings(page, '/path/to/private/credentials.json')
 console.log(status)
 ```
 
-导入工具在本机读取原配置，使用该实例临时生成的 RSA 公钥加密后提交。返回 204 表示完成，409 表示已有配置。导入后刷新应用即可。HTTP 无法验证服务器身份，远程部署请优先使用 HTTPS。
+脚本在本机读取配置，使用目标应用临时生成的 RSA 公钥加密后提交。返回 204 后刷新应用即可。若提示 409，表示已有配置，导入操作不会覆盖原值。
 
-凭据仅保存在 NAS 的 `$TRIM_PKGVAR/credentials.json`，权限为 0600。更换密钥时，先停止应用，通过受信任的本机管理通道修改 username、password、tmdb、pt 四个字段并保留应用用户所有权和权限，再从应用中心启动。不要将此文件放入仓库或安装包。
+应用在 NAS 的 `$TRIM_PKGVAR/credentials.json` 中以明文保存配置，文件权限为 `0600`。导入后请妥善保管开发机上的配置文件，避免将其放进仓库或安装包。更换密钥时，先停止应用，通过受信任的本机管理通道修改 NAS 上的配置，保留文件所有者和权限，再从应用中心启动。
