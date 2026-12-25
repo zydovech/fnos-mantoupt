@@ -16,9 +16,9 @@
         "app": {
           "navigationStyle": "custom",
           "navigationBarTextStyle": "black",
-          "navigationBarBackgroundColor": "eef3f8",
+          "navigationBarBackgroundColor": "f3f6fb",
           "statusBarStyle": "hidden",
-          "backgroundColor": "eef3f8",
+          "backgroundColor": "f3f6fb",
           "pageOrientation": "auto",
           "desktopMode": false
         }

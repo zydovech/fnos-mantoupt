@@ -84,7 +84,7 @@ const emit = defineEmits(['download'])
   cursor: pointer;
 }
 .sub-btn::after { border: none; }
-.sub-btn:hover { background: var(--action); color: var(--surface); }
+.sub-btn:hover { background: var(--action); color: #fff; }
 .sub-btn[disabled] { background: var(--raised); color: var(--muted); pointer-events: none; }
 @media (max-width: 700px) {
   .article-row {
@@ -133,6 +133,6 @@ const emit = defineEmits(['download'])
     touch-action: manipulation;
   }
   .sub-btn :deep(svg) { width: 17px; height: 17px; }
-  .sub-btn:active { background: var(--action); color: var(--surface); }
+  .sub-btn:active { background: var(--action); color: #fff; }
 }
 </style>

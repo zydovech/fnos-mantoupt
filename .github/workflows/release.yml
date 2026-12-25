@@ -1,0 +1,190 @@
+name: Build and Release FPK
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      overwrite_release:
+        description: '若同版本 Release 已存在，是否覆盖上传资产'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  FNPACK_URL: https://static2.fnnas.com/fnpack/fnpack-1.3.4-linux-amd64
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+          cache-dependency-path: go.mod
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+          cache-dependency-path: web/package-lock.json
+
+      - name: Verify version metadata
+        id: meta
+        run: |
+          set -euo pipefail
+          manifest_ver="$(awk -F= '$1=="version"{gsub(/^[[:space:]]+|[[:space:]]+$/, "", $2); print $2; exit}' fpk/manifest)"
+          pkg_ver="$(node -p "require('./web/package.json').version")"
+          web_ver="$(node -p "require('./web/manifest.json').versionName")"
+          if [[ -z "$manifest_ver" || ! "$manifest_ver" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Invalid fpk/manifest version: $manifest_ver" >&2
+            exit 1
+          fi
+          if [[ "$manifest_ver" != "$pkg_ver" || "$manifest_ver" != "$web_ver" ]]; then
+            echo "Version mismatch: fpk/manifest=$manifest_ver web/package.json=$pkg_ver web/manifest.json=$web_ver" >&2
+            exit 1
+          fi
+          if [[ "${GITHUB_REF_TYPE}" == "tag" && "${GITHUB_REF_NAME}" != "v${manifest_ver}" ]]; then
+            echo "Tag ${GITHUB_REF_NAME} does not match fpk/manifest version v${manifest_ver}" >&2
+            exit 1
+          fi
+          echo "version=${manifest_ver}" >> "$GITHUB_OUTPUT"
+          echo "tag=v${manifest_ver}" >> "$GITHUB_OUTPUT"
+
+      - name: Run checks and unit tests
+        run: |
+          set -euo pipefail
+          bash -n fpk/cmd/main
+          bash -n scripts/build.sh
+          npm --prefix web ci --ignore-scripts
+          npm --prefix web test
+          node --test scripts/import.test.mjs
+          go test -race ./...
+          go vet ./...
+
+      - name: Install fnpack
+        id: fnpack
+        env:
+          FNPACK_KEY: ${{ secrets.FNPACK_KEY }}
+          FNPACK_CRT: ${{ secrets.FNPACK_CRT }}
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 --retry-delay 2 "$FNPACK_URL" -o /tmp/fnpack
+          chmod +x /tmp/fnpack
+          head -c 4 /tmp/fnpack | od -An -tx1 | grep -q "7f 45 4c 46"
+          /tmp/fnpack --help >/dev/null
+          if [[ -n "${FNPACK_KEY:-}" && -n "${FNPACK_CRT:-}" ]]; then
+            printf '%s\n' "$FNPACK_KEY" > /tmp/developer.key
+            printf '%s\n' "$FNPACK_CRT" > /tmp/developer.crt
+            chmod 600 /tmp/developer.key /tmp/developer.crt
+            /tmp/fnpack cert import -key /tmp/developer.key -crt /tmp/developer.crt
+            rm -f /tmp/developer.key /tmp/developer.crt
+            echo "sign=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "sign=0" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build FPK package
+        env:
+          FNPACK: /tmp/fnpack
+          FNPACK_SIGN: ${{ steps.fnpack.outputs.sign }}
+          UPDATE_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          ./scripts/build.sh
+          if [[ ! -s mantoupt.fpk ]]; then
+            echo "mantoupt.fpk was not generated" >&2
+            exit 1
+          fi
+
+      - name: Verify FPK integrity and binary version
+        env:
+          EXPECTED_VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          set -euo pipefail
+          verify_dir="$(mktemp -d)"
+          trap 'rm -rf "$verify_dir"' EXIT
+          tar -xzf mantoupt.fpk -C "$verify_dir"
+          [[ -x "$verify_dir/cmd/main" ]]
+          actual_app="$(awk -F= '$1 ~ /^appname[[:space:]]*$/ {gsub(/^[[:space:]]+|[[:space:]]+$/, "", $2); print $2; exit}' "$verify_dir/manifest")"
+          actual_ver="$(awk -F= '$1 ~ /^version[[:space:]]*$/ {gsub(/^[[:space:]]+|[[:space:]]+$/, "", $2); print $2; exit}' "$verify_dir/manifest")"
+          expected_md5="$(awk -F= '$1 ~ /^checksum[[:space:]]*$/ {gsub(/^[[:space:]]+|[[:space:]]+$/, "", $2); print tolower($2); exit}' "$verify_dir/manifest")"
+          actual_md5="$(md5sum "$verify_dir/app.tgz" | awk '{print tolower($1)}')"
+          [[ "$actual_app" == "mantoupt" ]]
+          [[ "$actual_ver" == "$EXPECTED_VERSION" ]]
+          if [[ -n "$expected_md5" ]]; then
+            [[ "$expected_md5" == "$actual_md5" ]]
+          fi
+          mkdir -p "$verify_dir/app"
+          tar -xzf "$verify_dir/app.tgz" -C "$verify_dir/app"
+          [[ -x "$verify_dir/app/mantoupt" ]]
+          [[ -s "$verify_dir/app/www/index.html" ]]
+          bin_ver="$("$verify_dir/app/mantoupt" --version)"
+          [[ "$bin_ver" == "$EXPECTED_VERSION" ]]
+          echo "Verified mantoupt.fpk (version=$bin_ver, app.tgz md5=$actual_md5)"
+
+      - name: Generate source archive and SHA256SUMS
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          set -euo pipefail
+          source_zip="fnos-mantoupt-${VERSION}-source.zip"
+          git archive --format=zip --prefix="fnos-mantoupt-${VERSION}/" HEAD -o "$source_zip"
+          sha256sum mantoupt.fpk "$source_zip" > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: mantoupt-fpk-${{ steps.meta.outputs.version }}
+          path: |
+            mantoupt.fpk
+            SHA256SUMS.txt
+          retention-days: 14
+
+      - name: Publish GitHub Release
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.meta.outputs.version }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          OVERWRITE: ${{ inputs.overwrite_release || false }}
+        run: |
+          set -euo pipefail
+          source_zip="fnos-mantoupt-${VERSION}-source.zip"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            if [[ "${GITHUB_REF_TYPE}" == "tag" || "$OVERWRITE" == "true" ]]; then
+              gh release upload "$TAG" mantoupt.fpk SHA256SUMS.txt "$source_zip" --clobber
+              echo "Updated existing release $TAG assets."
+            else
+              echo "Release $TAG already exists; bump version in fpk/manifest to publish a new release."
+            fi
+          else
+            gh release create "$TAG" \
+              mantoupt.fpk \
+              SHA256SUMS.txt \
+              "$source_zip" \
+              --title "馒头 PT ${VERSION} · 飞牛 x86_64" \
+              --target "$GITHUB_SHA" \
+              --generate-notes
+            echo "Published new release $TAG."
+          fi

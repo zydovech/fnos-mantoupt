@@ -28,10 +28,14 @@ type application struct {
 	mu      sync.Mutex
 	key     *rsa.PrivateKey
 	service atomic.Pointer[services]
+	updater *updater
 }
 
 func newApplication(file string) (*application, error) {
-	a := &application{file: file}
+	a := &application{
+		file:    file,
+		updater: newUpdater(filepath.Dir(file), appVersion, updateRepo),
+	}
 	data, err := os.ReadFile(file)
 	if errors.Is(err, os.ErrNotExist) {
 		return a, nil

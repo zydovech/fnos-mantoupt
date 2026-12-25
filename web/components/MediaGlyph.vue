@@ -22,12 +22,12 @@ const kind = computed(() => mediaKind(props.name, props.category))
   display:grid;
   place-items:center;
   flex:none;
-  color:#895604;
-  background:linear-gradient(145deg,#fff4dc,#fee8bf);
+  color:var(--warn);
+  background:var(--warn-tint);
 }
-.video { color:var(--blue); background:linear-gradient(145deg,#e6efff,#d3e4fa); }
-.series { color:var(--violet); background:linear-gradient(145deg,#f1eaff,#e6dbf9); }
-.audio { color:#9d3966; background:linear-gradient(145deg,#ffebf5,#f9dbe8); }
-.archive { color:var(--good); background:linear-gradient(145deg,#e1f7f1,#cceee4); }
+.video { color:var(--accent); background:var(--tint); }
+.series { color:var(--violet); background:color-mix(in srgb, var(--violet) 15%, var(--surface)); }
+.audio { color:#d9468f; background:color-mix(in srgb, #d9468f 15%, var(--surface)); }
+.archive { color:var(--good); background:var(--good-tint); }
 @media(max-width:680px){.glyph{width:34px;height:34px;border-radius:9px}.glyph svg{width:18px}}
 </style>

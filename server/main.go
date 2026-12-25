@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"log"
 	"net"
 	"net/http"
@@ -11,6 +12,7 @@ import (
 	"os/signal"
 	"path/filepath"
 	"strings"
+	"sync/atomic"
 	"syscall"
 	"time"
 )
@@ -20,7 +22,27 @@ const qbBase = "http://127.0.0.1:8085"
 const tmdbBase = "https://api.themoviedb.org/3/"
 const ptBase = "https://api.m-team.cc/api/"
 
+var appVersion = "1.6.0"
+var updateRepo = "zydovech/fnos-mantoupt"
+
+func resolveWWWDir() string {
+	if exe, err := os.Executable(); err == nil {
+		if resolved, err := filepath.EvalSymlinks(exe); err == nil {
+			exe = resolved
+		}
+		candidate := filepath.Join(filepath.Dir(exe), "www")
+		if _, err := os.Stat(filepath.Join(candidate, "index.html")); err == nil {
+			return candidate
+		}
+	}
+	return "www"
+}
+
 func main() {
+	if len(os.Args) > 1 && os.Args[1] == "--version" {
+		fmt.Println(appVersion)
+		return
+	}
 	dir := os.Getenv("TRIM_PKGVAR")
 	if !filepath.IsAbs(dir) {
 		log.Fatal("TRIM_PKGVAR is required")
@@ -33,13 +55,24 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	defer listener.Close()
 	if err := os.Chmod("app.sock", 0660); err != nil {
+		listener.Close()
 		log.Fatal(err)
 	}
-	server := &http.Server{Handler: app.handler(http.Dir("www")), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 20 * time.Second, WriteTimeout: 60 * time.Second, IdleTimeout: 60 * time.Second}
+	server := &http.Server{Handler: app.handler(http.Dir(resolveWWWDir())), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 20 * time.Second, WriteTimeout: 60 * time.Second, IdleTimeout: 60 * time.Second}
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGTERM, syscall.SIGINT)
 	defer stop()
+
+	var restarting atomic.Pointer[string]
+	app.updater.restart = func(binPath string) {
+		if !restarting.CompareAndSwap(nil, &binPath) {
+			return
+		}
+		shutdown, cancel := context.WithTimeout(context.Background(), 4*time.Second)
+		defer cancel()
+		server.Shutdown(shutdown)
+	}
+	go app.updater.runLoop(ctx)
 	go func() {
 		<-ctx.Done()
 		shutdown, cancel := context.WithTimeout(context.Background(), 4*time.Second)
@@ -47,7 +80,16 @@ func main() {
 		server.Shutdown(shutdown)
 	}()
 	if err := server.Serve(listener); !errors.Is(err, http.ErrServerClosed) {
+		listener.Close()
 		log.Fatal(err)
+	}
+	listener.Close()
+	if target := restarting.Load(); target != nil {
+		stop()
+		_ = os.Remove("app.sock")
+		if err := syscall.Exec(*target, []string{*target}, os.Environ()); err != nil {
+			log.Fatalf("exec updated binary %s failed: %v", *target, err)
+		}
 	}
 }
 
@@ -95,6 +137,14 @@ func (a *application) handler(www http.FileSystem) http.Handler {
 		r.Body = http.MaxBytesReader(w, r.Body, 1<<20)
 		if path == "api/setup" {
 			a.setup(w, r)
+			return
+		}
+		if strings.HasPrefix(path, "api/update/") {
+			if a.updater == nil {
+				http.NotFound(w, r)
+				return
+			}
+			a.updater.serveHTTP(w, r, strings.TrimPrefix(path, "api/update/"))
 			return
 		}
 		service := a.service.Load()

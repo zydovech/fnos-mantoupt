@@ -101,14 +101,13 @@ async function submit() {
   overscroll-behavior: contain;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 23px;
+  border-radius: 20px;
   color: var(--ink);
-  color-scheme: light;
   font: inherit;
   font-size: 14px;
   box-shadow: var(--shadow);
 }
-.new-torrent::backdrop { background: var(--scrim, #20355055); backdrop-filter: blur(4px); }
+.new-torrent::backdrop { background: var(--scrim); backdrop-filter: blur(4px); }
 section { padding: 20px 24px 24px; }
 header, footer, .form-error { display: flex; align-items: center; gap: 10px; }
 header h2 { font-size: 19px; font-weight: 600; margin: 0; }

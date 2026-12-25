@@ -1,24 +1,28 @@
 .subscriptions {
   color: var(--ink);
   background: var(--bg);
-  padding: 0 var(--gutter) 24px;
+  padding: 6px var(--gutter) 26px;
+  max-width: 1640px;
+  margin: auto;
+  box-sizing: border-box;
   font-size: 13px;
   line-height: 1.5;
   font-variant-numeric: tabular-nums;
-  color-scheme: light;
 }
 .sub-toolbar, .sub-actions, .sub-modal-head, .sub-row-actions {
   display: flex;
   align-items: center;
   gap: 10px;
 }
-.sub-toolbar { padding: 22px 0 20px; }
+.sub-toolbar { padding: 8px 0 16px; }
+.list-toolbar .sub-heading { display: none; }
+.list-toolbar .sub-count { border-left: 0; padding-left: 0; margin-left: 0; }
 .sub-heading {
-  font-size: 22px;
-  font-weight: 600;
+  font-size: 20px;
+  font-weight: 650;
   min-width: 0;
   line-height: 1.4;
-  letter-spacing: -.3px;
+  letter-spacing: -.01em;
 }
 .sub-count {
   color: var(--muted);
@@ -39,7 +43,7 @@
 .sub-btn, .sub-icon {
   box-sizing: border-box;
   margin: 0;
-  height: 34px;
+  height: 36px;
   padding: 0 14px;
   display: inline-flex;
   align-items: center;
@@ -52,44 +56,48 @@
   border: 1px solid var(--line);
   font: inherit;
   font-size: 13px;
-  font-weight: 500;
-  border-radius: 8px;
+  font-weight: 540;
+  border-radius: 10px;
   white-space: nowrap;
-  transition: background .15s, color .15s, filter .15s;
+  box-shadow: var(--card-shadow);
+  transition: background .15s, color .15s, border-color .15s, filter .15s;
   &::after { border: none; }
-  &:hover { background: var(--raised); }
+  &:hover { background: var(--surface-soft); border-color: var(--line-strong); color: var(--accent); }
   &.primary {
     background: var(--action);
-    color: var(--surface);
+    color: #fff;
     border-color: transparent;
-    font-weight: 600;
-    &:hover { background: var(--accent); }
+    font-weight: 620;
+    &:hover { background: var(--action-hover); color: #fff; border-color: transparent; }
   }
   &[disabled] {
     color: var(--muted);
     background: var(--raised);
     border-color: var(--line);
+    box-shadow: none;
     pointer-events: none;
   }
-  &:active { filter: brightness(.88); }
+  &:active { filter: brightness(.92); }
 }
 .sub-icon {
   width: 32px;
   height: 32px;
   border: none;
+  box-shadow: none;
   color: var(--muted);
   background: transparent;
   padding: 0;
-  &:hover { color: var(--accent); }
+  &:hover { color: var(--accent); background: var(--raised); }
   &.remove { color: var(--danger); }
-  &.remove:hover { background: color-mix(in srgb, var(--danger) 9%, var(--surface)); }
+  &.remove:hover { background: var(--danger-tint); color: var(--danger); }
   &[disabled] { background: transparent; opacity: .55; }
 }
 .sub-collection {
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--radius-card);
   overflow: hidden;
   background: var(--surface);
+  box-shadow: var(--card-shadow);
 }
 .sub-row {
   display: grid;
@@ -100,28 +108,33 @@
   min-height: 68px;
   box-sizing: border-box;
   transition: background .15s;
-  &:hover { background: color-mix(in srgb, var(--raised) 65%, var(--surface)); }
+  &:hover { background: var(--surface-soft); }
   &.labels {
     padding-block: 0;
     min-height: 40px;
     color: var(--muted);
     font-size: 12px;
-    background: color-mix(in srgb, var(--bg) 60%, var(--surface));
+    font-weight: 550;
+    background: var(--surface-soft);
     border: none;
   }
 }
 .sub-row-actions { justify-content: flex-end; gap: 4px; }
-.sub-row-title { font-size: 14px; font-weight: 500; line-height: 1.55; }
+.sub-row-title { font-size: 14px; font-weight: 560; line-height: 1.55; color: var(--ink); }
 .sub-state {
   display: flex;
   align-items: center;
   justify-content: center;
   flex-direction: column;
   gap: 8px;
-  min-height: clamp(250px, calc(100vh - 220px), 500px);
+  min-height: clamp(250px, calc(100vh - 240px), 480px);
   text-align: center;
   color: var(--muted);
   font-size: 13px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--card-shadow);
 }
 .sub-state-title { color: var(--ink); font-size: 17px; font-weight: 600; }
 .sub-state-art {
@@ -239,12 +252,13 @@
     scroll-margin-block: 16px;
     :deep(.uni-input-input) { font-size: 16px; }
   }
-  .sub-state { overflow-wrap: anywhere; }
+  .sub-state { overflow-wrap: anywhere; background: transparent; border: 0; box-shadow: none; }
   .sub-row { gap: 8px; padding: 14px; min-height: 58px; }
   .sub-groups {
     border: none;
     background: transparent;
     border-radius: 0;
+    box-shadow: none;
     display: flex;
     flex-direction: column;
     gap: 12px;

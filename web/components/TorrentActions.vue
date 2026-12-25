@@ -84,7 +84,7 @@ async function change(action) {
 .compact .operation { width: 29px; height: 29px; background: transparent; color: var(--muted); padding: 0; }
 .task-actions .resume { color: var(--accent); }
 .task-actions .operation:not([disabled]):hover { color: var(--accent); background: var(--tint); }
-.task-actions .remove:not([disabled]):hover { color: var(--danger); background: #fce5e8; }
+.task-actions .remove:not([disabled]):hover { color: var(--danger); background: var(--danger-tint); }
 .operation:focus-visible { outline: 2px solid var(--accent); outline-offset: -1px; }
 .task-actions .operation[disabled] { color: var(--muted); background: var(--raised); cursor: default; }
 @media (max-width: 700px) {
@@ -107,7 +107,7 @@ async function change(action) {
   .task-actions:not(.compact) .operation { flex: 1; font-weight: 600; }
   .task-actions:not(.compact) .operation:not([disabled]) { color: #fff; background: var(--action); }
   .task-actions:not(.compact) .remove:not([disabled]) { color: var(--danger); background: var(--surface); font-weight: 500; }
-  .task-actions:not(.compact) .operation:not([disabled]):active { background: var(--accent); }
-  .task-actions:not(.compact) .remove:not([disabled]):active { background: #fce5e8; }
+  .task-actions:not(.compact) .operation:not([disabled]):active { background: var(--action-hover); }
+  .task-actions:not(.compact) .remove:not([disabled]):active { background: var(--danger-tint); }
 }
 </style>

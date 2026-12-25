@@ -131,13 +131,20 @@ onShow(() => {
     afterAdd()
     loadCategories()
   } else refresh()
+  window.addEventListener('mantou:refresh', refresh)
   clearInterval(timer)
   timer = setInterval(() => {
     if (!loading.value && !error.value && !showAdd.value && !document.hidden) loadTasks()
   }, 3000)
 })
-onHide(() => clearInterval(timer))
-onUnload(() => clearInterval(timer))
+onHide(() => {
+  clearInterval(timer)
+  window.removeEventListener('mantou:refresh', refresh)
+})
+onUnload(() => {
+  clearInterval(timer)
+  window.removeEventListener('mantou:refresh', refresh)
+})
 onReachBottom(loadMore)
 onPullDownRefresh(async () => {
   await refresh()
@@ -147,94 +154,96 @@ onPullDownRefresh(async () => {
 
 <template>
   <div class="tasks">
-    <header class="titlebar">
-      <h1>下载任务</h1>
-      <div class="query">
-        <Search :size="15" />
-        <input v-model="search" class="query-text" placeholder="搜索任务" aria-label="搜索任务" confirm-type="search" />
-        <button v-if="search" class="clear" aria-label="清空搜索" @click="search = ''"><X :size="14" /></button>
-      </div>
-      <button class="refresh" title="刷新" aria-label="刷新" @click="refresh"><RefreshCw :size="16" /></button>
-      <button class="primary" aria-label="新建任务" @click="showAdd = true">
-        <Plus :size="17" /><span>新建任务</span>
-      </button>
-    </header>
-    <div class="toolbar">
-      <div class="tabs">
-        <button v-for="[key, label] in filters" :key="key" :class="{ selected: filter === key }"
-          :aria-pressed="filter === key" @click="filter = key">{{ label }}</button>
-        <div class="choice more" :class="{ selected: extraFilter }">
-          {{ extraFilter?.[1] || '更多' }}<ChevronDown :size="13" />
-          <select :value="extraFilter?.[0] || ''" aria-label="更多状态" @change="filter = $event.target.value">
-            <option value="" disabled>更多状态</option>
-            <option v-for="[key, label] in otherFilters" :key="key" :value="key">{{ label }}</option>
-          </select>
+    <section class="panel-card">
+      <header class="titlebar">
+        <h1>下载任务</h1>
+        <div class="query">
+          <Search :size="15" />
+          <input v-model="search" class="query-text" placeholder="搜索任务" aria-label="搜索任务" confirm-type="search" />
+          <button v-if="search" class="clear" aria-label="清空搜索" @click="search = ''"><X :size="14" /></button>
         </div>
-      </div>
-      <div class="tools">
-        <div class="choice">
-          <span class="truncate">{{ category || '全部分类' }}</span>
-          <ChevronDown :size="14" />
-          <select v-model="category" aria-label="任务分类">
-            <option value="">全部分类</option>
-            <option v-for="item in categories" :key="item" :value="item">{{ item }}</option>
-          </select>
-        </div>
-        <div class="sort-by">
-          <button aria-label="切换排序方向" :title="descending ? '当前降序' : '当前升序'" @click="descending = !descending">
-            <ArrowDownWideNarrow v-if="descending" :size="16" />
-            <ArrowUpWideNarrow v-else :size="16" />
-          </button>
-          <div class="choice">
-            {{ sortedBy }}<ChevronDown :size="14" />
-            <select :value="sort" aria-label="排序方式" @change="selectSort($event.target.value)">
-              <option v-for="[key, label] in sorts" :key="key" :value="key">{{ label }}</option>
+        <button class="refresh" title="刷新" aria-label="刷新" @click="refresh"><RefreshCw :size="16" /></button>
+        <button class="primary" aria-label="新建任务" @click="showAdd = true">
+          <Plus :size="17" /><span>新建任务</span>
+        </button>
+      </header>
+      <div class="toolbar">
+        <div class="tabs">
+          <button v-for="[key, label] in filters" :key="key" :class="{ selected: filter === key }"
+            :aria-pressed="filter === key" @click="filter = key">{{ label }}</button>
+          <div class="choice more" :class="{ selected: extraFilter }">
+            {{ extraFilter?.[1] || '更多' }}<ChevronDown :size="13" />
+            <select :value="extraFilter?.[0] || ''" aria-label="更多状态" @change="filter = $event.target.value">
+              <option value="" disabled>更多状态</option>
+              <option v-for="[key, label] in otherFilters" :key="key" :value="key">{{ label }}</option>
             </select>
           </div>
         </div>
+        <div class="tools">
+          <div class="choice">
+            <span class="truncate">{{ category || '全部分类' }}</span>
+            <ChevronDown :size="14" />
+            <select v-model="category" aria-label="任务分类">
+              <option value="">全部分类</option>
+              <option v-for="item in categories" :key="item" :value="item">{{ item }}</option>
+            </select>
+          </div>
+          <div class="sort-by">
+            <button aria-label="切换排序方向" :title="descending ? '当前降序' : '当前升序'" @click="descending = !descending">
+              <ArrowDownWideNarrow v-if="descending" :size="16" />
+              <ArrowUpWideNarrow v-else :size="16" />
+            </button>
+            <div class="choice">
+              {{ sortedBy }}<ChevronDown :size="14" />
+              <select :value="sort" aria-label="排序方式" @change="selectSort($event.target.value)">
+                <option v-for="[key, label] in sorts" :key="key" :value="key">{{ label }}</option>
+              </select>
+            </div>
+          </div>
+        </div>
       </div>
-    </div>
 
-    <div class="task-list">
-      <div v-if="error" class="feedback">
-        <CircleAlert :size="30" :stroke-width="1.5" />
-        {{ error }}<button class="retry" @click="refresh">重试</button>
+      <div class="task-list">
+        <div v-if="error" class="feedback">
+          <CircleAlert :size="30" :stroke-width="1.5" />
+          {{ error }}<button class="retry" @click="refresh">重试</button>
+        </div>
+        <div v-else-if="!rows.length" class="feedback">
+          <Inbox :size="38" :stroke-width="1.35" />
+          {{ loading ? '正在获取任务' : keyword || category || filter !== 'all' ? '没有匹配的任务' : '暂无下载任务' }}
+        </div>
+        <article v-for="task in error ? [] : rows" :key="task.hash" class="task" role="link" tabindex="0"
+          @click="openTask(task)" @keydown.enter.self="openTask(task)" @longpress="copyName(task)">
+          <MediaGlyph class="symbol" :name="task.name" :category="task.category" />
+          <div class="identity">
+            <div class="name truncate" :title="task.name">{{ task.name }}</div>
+            <div class="meta">
+              <span>{{ formatSize(task.size) }}</span>
+              <span v-if="task.category" class="truncate category">{{ task.category }}</span>
+              <span v-if="task.progress < 1 && task.eta > 0 && task.eta < 8640000" class="eta truncate">剩余 {{ formatETA(task.eta) }}</span>
+              <span v-else class="date" :title="formatTime(task.added_on)">{{ formatTime(task.added_on).slice(0,16) }}</span>
+              <span class="ratio">分享率 {{ (task.ratio || 0).toFixed(2) }}</span>
+            </div>
+          </div>
+          <div class="progress">
+            <div class="state">
+              <TorrentStatus :state="task.state" />
+              <span>{{ percentage(task) }}</span>
+            </div>
+            <div class="track" role="progressbar" aria-label="下载进度" :aria-valuenow="task.progress * 100">
+              <div class="fill" :class="{ complete: task.progress >= 1, paused: /^(stopped|paused)/.test(task.state) }"
+                :style="{ width: percentage(task) }"></div>
+            </div>
+          </div>
+          <div class="speeds" :class="{ completed: task.progress >= 1 }">
+            <span title="下载速度" :class="{ downloading: task.dlspeed > 0 }"><ArrowDown :size="14" />{{ formatSpeed(task.dlspeed) }}</span>
+            <span title="上传速度" :class="{ uploading: task.upspeed > 0 }"><ArrowUp :size="14" />{{ formatSpeed(task.upspeed) }}</span>
+          </div>
+          <TorrentActions compact class="row-actions" :api="api" :torrent="task" @changed="loadTasks" @removed="loadTasks" />
+        </article>
+        <button v-if="!error && (hasMore || matches.length > limit)" class="load-more" @click="loadMore">加载更多</button>
       </div>
-      <div v-else-if="!rows.length" class="feedback">
-        <Inbox :size="38" :stroke-width="1.35" />
-        {{ loading ? '正在获取任务' : keyword || category || filter !== 'all' ? '没有匹配的任务' : '暂无下载任务' }}
-      </div>
-      <article v-for="task in error ? [] : rows" :key="task.hash" class="task" role="link" tabindex="0"
-        @click="openTask(task)" @keydown.enter.self="openTask(task)" @longpress="copyName(task)">
-        <MediaGlyph class="symbol" :name="task.name" :category="task.category" />
-        <div class="identity">
-          <div class="name truncate" :title="task.name">{{ task.name }}</div>
-          <div class="meta">
-            <span>{{ formatSize(task.size) }}</span>
-            <span v-if="task.category" class="truncate category">{{ task.category }}</span>
-            <span v-if="task.progress < 1 && task.eta > 0 && task.eta < 8640000" class="eta truncate">剩余 {{ formatETA(task.eta) }}</span>
-            <span v-else class="date" :title="formatTime(task.added_on)">{{ formatTime(task.added_on).slice(0,16) }}</span>
-            <span class="ratio">分享率 {{ (task.ratio || 0).toFixed(2) }}</span>
-          </div>
-        </div>
-        <div class="progress">
-          <div class="state">
-            <TorrentStatus :state="task.state" />
-            <span>{{ percentage(task) }}</span>
-          </div>
-          <div class="track" role="progressbar" aria-label="下载进度" :aria-valuenow="task.progress * 100">
-            <div class="fill" :class="{ complete: task.progress >= 1, paused: /^(stopped|paused)/.test(task.state) }"
-              :style="{ width: percentage(task) }"></div>
-          </div>
-        </div>
-        <div class="speeds" :class="{ completed: task.progress >= 1 }">
-          <span title="下载速度" :class="{ downloading: task.dlspeed > 0 }"><ArrowDown :size="14" />{{ formatSpeed(task.dlspeed) }}</span>
-          <span title="上传速度" :class="{ uploading: task.upspeed > 0 }"><ArrowUp :size="14" />{{ formatSpeed(task.upspeed) }}</span>
-        </div>
-        <TorrentActions compact class="row-actions" :api="api" :torrent="task" @changed="loadTasks" @removed="loadTasks" />
-      </article>
-      <button v-if="!error && (hasMore || matches.length > limit)" class="load-more" @click="loadMore">加载更多</button>
-    </div>
+    </section>
     <Teleport to="body">
       <AddTorrent v-if="showAdd" :api="api" :categories="categories" :initial-category="category"
         @cancel="showAdd = false" @added="afterAdd" />
@@ -243,76 +252,87 @@ onPullDownRefresh(async () => {
 </template>
 
 <style scoped>
-.tasks { padding:24px var(--gutter) 30px; max-width:1600px; margin:auto; }
-.titlebar,.query,.toolbar,.tabs,.choice,.tools,.sort-by,button,.meta,.state,.speeds span,.feedback { display:flex; align-items:center; }
-.titlebar { gap:12px; }
-h1 { margin:0 auto 0 0; font-size:23px; font-weight:650; }
-button { padding:0; margin:0; border:0; background:transparent; color:inherit; border-radius:8px; font:inherit; line-height:1; justify-content:center; gap:6px; flex:none; }
-.query,.refresh,.primary { box-sizing:border-box; height:37px; background:var(--surface); border:1px solid var(--line); border-radius:10px; color:var(--muted); }
-.query { padding:0 12px; gap:9px; width:clamp(180px,21vw,290px); }
-.query:focus-within { border-color:var(--accent); }
-.query-text { flex:1; min-width:0; height:32px; color:var(--ink); }
-.refresh { width:37px; }
-.refresh:hover,.clear:hover,.choice:hover,.sort-by button:hover { color:var(--ink); }
-.primary { padding:0 16px; color:#fff; border-color:transparent; background:var(--action); font-weight:600; }
-.primary:hover { background:var(--accent); }
-.toolbar { gap:12px; justify-content:space-between; padding:22px 0 15px; border-bottom:1px solid var(--line); white-space:nowrap; }
-.tabs { gap:4px; color:var(--muted); font-size:13px; overflow:auto; scrollbar-width:none; }
-.tabs button,.tabs .choice { padding:0 13px; border-radius:8px; height:31px; }
-.tabs button:not(.selected):hover,.tabs .choice:not(.selected):hover { background:var(--surface); color:var(--ink); }
-.tabs .selected { background:var(--tint); color:var(--accent); font-weight:600; }
-.tools { gap:18px; font-size:13px; color:var(--muted); }
-.sort-by { gap:4px; }
-.sort-by button { padding:6px 2px; }
-.choice { position:relative; gap:5px; }
-.choice select { position:absolute; inset:0; width:100%; height:100%; opacity:0; }
-.choice:focus-within { outline:2px solid var(--accent); }
-.choice .truncate { max-width:100px; }
-.truncate { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.tasks { padding: 6px var(--gutter) 26px; max-width: 1640px; margin: auto; box-sizing: border-box; }
+.panel-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--card-shadow);
+  overflow: hidden;
+}
+.titlebar, .query, .toolbar, .tabs, .choice, .tools, .sort-by, button, .meta, .state, .speeds span, .feedback { display: flex; align-items: center; }
+.titlebar { gap: 10px; padding: 16px 20px 14px; border-bottom: 1px solid var(--line); }
+h1 { display: none; margin: 0 auto 0 0; font-size: 22px; font-weight: 680; }
+button { padding: 0; margin: 0; border: 0; background: transparent; color: inherit; border-radius: 9px; font: inherit; line-height: 1; justify-content: center; gap: 6px; flex: none; }
+.query, .refresh, .primary { box-sizing: border-box; height: 36px; background: var(--surface-soft); border: 1px solid var(--line); border-radius: 10px; color: var(--muted); transition: border-color .15s, background .15s, color .15s; }
+.query { padding: 0 12px; gap: 9px; width: clamp(220px, 28vw, 360px); margin-right: auto; }
+.query:focus-within { border-color: var(--accent); background: var(--surface); box-shadow: 0 0 0 3px var(--tint); }
+.query-text { flex: 1; min-width: 0; height: 32px; color: var(--ink); }
+.refresh { width: 36px; }
+.refresh:hover, .clear:hover, .choice:hover, .sort-by button:hover { color: var(--accent); }
+.refresh:hover { border-color: var(--line-strong); background: var(--raised); }
+.primary { padding: 0 16px; color: #fff; border-color: transparent; background: var(--action); font-weight: 620; }
+.primary:hover { background: var(--action-hover); }
+.toolbar { gap: 12px; justify-content: space-between; padding: 12px 20px; border-bottom: 1px solid var(--line); background: var(--surface-soft); white-space: nowrap; }
+.tabs { gap: 4px; color: var(--muted); font-size: 13px; overflow: auto; scrollbar-width: none; }
+.tabs button, .tabs .choice { padding: 0 12px; border-radius: 8px; height: 30px; font-weight: 500; transition: background .15s, color .15s; }
+.tabs button:not(.selected):hover, .tabs .choice:not(.selected):hover { background: var(--raised); color: var(--ink); }
+.tabs .selected { background: var(--tint); color: var(--accent); font-weight: 620; }
+.tools { gap: 14px; font-size: 13px; color: var(--muted); }
+.sort-by { gap: 4px; }
+.sort-by button { padding: 6px 4px; }
+.choice { position: relative; gap: 5px; }
+.choice select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+.choice:focus-within { outline: 2px solid var(--accent); border-radius: 6px; }
+.choice .truncate { max-width: 110px; }
+.truncate { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .task {
-  display:grid;
-  align-items:center;
-  grid-template-columns:42px minmax(0,1fr) clamp(150px,17vw,270px) 115px 62px;
-  gap:16px;
-  padding:18px 0;
-  border-bottom:1px solid var(--line);
+  display: grid;
+  align-items: center;
+  grid-template-columns: 42px minmax(0, 1fr) clamp(150px, 17vw, 270px) 115px 62px;
+  gap: 16px;
+  padding: 15px 20px;
+  border-bottom: 1px solid var(--line);
+  transition: background .15s;
 }
-.task:hover { background:linear-gradient(90deg,transparent,var(--surface),transparent); }
-.name { color:var(--ink); font-weight:500; font-size:15px; }
-.task:hover .name { color:var(--accent); }
-.meta { font-size:12px; color:var(--muted); margin-top:5px; white-space:nowrap; overflow:hidden; }
-.meta span+span { margin-left:10px; padding-left:10px; border-left:1px solid #bbcadd; line-height:12px; }
-.category { max-width:100px; }
-.state { justify-content:space-between; color:var(--ink); font-size:12px; }
-.track { height:4px; border-radius:5px; background:var(--line); margin:10px 0 4px; overflow:hidden; }
-.fill { height:100%; background:var(--accent); border-radius:inherit; transition:width .35s; }
-.fill.complete { background:var(--good); }
-.fill.paused { background:var(--muted); }
-.speeds { padding-left:16px; font-size:12px; line-height:21px; color:var(--muted); }
-.speeds span { gap:5px; }
-.speeds .uploading { color:var(--good); }
-.speeds .downloading { color:var(--accent); }
-.feedback { color:var(--muted); flex-direction:column; gap:16px; justify-content:center; min-height:230px; }
-.retry,.load-more { color:var(--accent); margin:10px auto; background:var(--surface); padding:10px 18px; }
-.retry:hover,.load-more:hover { background:var(--tint); }
-@media(max-width:1000px){
-  .ratio{display:none}
-  .tabs button,.tabs .choice{padding:0 10px}
-  .task{gap:13px;grid-template-columns:42px minmax(0,1fr) 145px 100px 62px}
-  .speeds{padding-left:4px}
+.task:last-child { border-bottom: 0; }
+.task:hover { background: var(--surface-soft); }
+.name { color: var(--ink); font-weight: 560; font-size: 14.5px; }
+.task:hover .name { color: var(--accent); }
+.meta { font-size: 12px; color: var(--muted); margin-top: 5px; white-space: nowrap; overflow: hidden; }
+.meta span+span { margin-left: 10px; padding-left: 10px; border-left: 1px solid var(--line-strong); line-height: 12px; }
+.category { max-width: 100px; }
+.state { justify-content: space-between; color: var(--ink); font-size: 12px; }
+.track { height: 5px; border-radius: 999px; background: var(--raised); margin: 9px 0 4px; overflow: hidden; }
+.fill { height: 100%; background: var(--action); border-radius: inherit; transition: width .35s; }
+.fill.complete { background: var(--good); }
+.fill.paused { background: var(--muted); }
+.speeds { padding-left: 14px; font-size: 12px; line-height: 21px; color: var(--muted); }
+.speeds span { gap: 5px; }
+.speeds .uploading { color: var(--good); }
+.speeds .downloading { color: var(--accent); }
+.feedback { color: var(--muted); flex-direction: column; gap: 14px; justify-content: center; min-height: 230px; padding: 20px; }
+.retry, .load-more { color: var(--accent); margin: 14px auto; background: var(--tint); padding: 10px 20px; border-radius: 10px; font-weight: 600; }
+.retry:hover, .load-more:hover { background: var(--action); color: #fff; }
+@media(max-width:1040px) {
+  .ratio { display: none; }
+  .tabs button, .tabs .choice { padding: 0 10px; }
+  .task { gap: 12px; grid-template-columns: 42px minmax(0, 1fr) 145px 100px 62px; }
+  .speeds { padding-left: 4px; }
 }
-@media(max-width:800px){
-  .toolbar{flex-wrap:wrap;padding:16px 0 12px;gap:10px}
-  .tabs{width:100%;gap:2px;justify-content:space-between}
-  .tools{width:100%;justify-content:space-between}
-  .date{display:none}
-  .task{grid-template-columns:minmax(0,1fr) 146px 96px 62px}
-  .symbol{display:none}
+@media(max-width:820px) {
+  .toolbar { flex-wrap: wrap; padding: 12px 16px; gap: 10px; }
+  .tabs { width: 100%; gap: 2px; justify-content: space-between; }
+  .tools { width: 100%; justify-content: space-between; }
+  .date { display: none; }
+  .task { grid-template-columns: minmax(0, 1fr) 146px 96px 62px; padding: 14px 16px; }
+  .symbol { display: none; }
 }
 @media (max-width: 700px) {
   .tasks { padding-top: 10px; padding-bottom: 12px; }
-  .titlebar { flex-wrap: wrap; gap: 10px 6px; }
-  h1 { font-size: 27px; font-weight: 700; letter-spacing: -.5px; }
+  .panel-card { background: transparent; border: 0; border-radius: 0; box-shadow: none; overflow: visible; }
+  .titlebar { flex-wrap: wrap; gap: 10px 6px; padding: 0; border: 0; }
+  h1 { display: block; font-size: 27px; font-weight: 700; letter-spacing: -.5px; }
   .titlebar button { width: 44px; height: 44px; border: 0; }
   .titlebar button svg { width: 20px; height: 20px; }
   .refresh { background: none; color: var(--muted); }
@@ -323,14 +343,14 @@ button { padding:0; margin:0; border:0; background:transparent; color:inherit; b
     border: 4px solid var(--bg);
     background: var(--action);
   }
-  .primary:active { background: var(--accent); }
+  .primary:active { background: var(--action-hover); }
   .primary span { display: none; }
   .titlebar .primary svg { width: 22px; height: 22px; stroke-width: 2.2; }
-  .query { order: 3; width: 100%; height: 42px; border-radius: 12px; padding: 0 0 0 12px; }
+  .query { order: 3; width: 100%; margin: 0; height: 42px; border-radius: 12px; padding: 0 0 0 12px; background: var(--surface); }
   .query > svg { width: 17px; height: 17px; }
   .query-text { height: 40px; font-size: 16px; }
   .query-text :deep(.uni-input-placeholder) { font-size: 15px; }
-  .toolbar { padding: 8px 0 0; gap: 0; }
+  .toolbar { padding: 8px 0 0; gap: 0; background: transparent; }
   .tabs {
     margin-inline: calc(-1 * var(--gutter));
     padding: 0 var(--gutter);

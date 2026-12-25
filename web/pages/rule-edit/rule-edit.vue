@@ -303,7 +303,7 @@ async function saveRule() {
   &.active {
     justify-content: flex-end;
     background: var(--action);
-    &::after { background: var(--surface); }
+    &::after { background: #fff; }
   }
 }
 .tick {
@@ -313,7 +313,7 @@ async function saveRule() {
   height: 15px;
   border: 1px solid color-mix(in srgb, var(--muted) 75%, var(--surface));
   border-radius: 4px;
-  color: var(--surface);
+  color: #fff;
   &.active { background: var(--action); border-color: var(--action); }
 }
 .feed-choices { padding-top: 8px; }

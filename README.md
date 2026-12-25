@@ -10,7 +10,16 @@
 
 点击下载图标后，可在确认面板核对版本、大小和任务分类。点版本信息可展开完整文件名。点「开始下载」后，NAS 会获取签名链接并交给本机 qBittorrent。添加成功后可继续浏览，也可点底部提示里的「查看下载」，查看按添加时间排列的全部任务。
 
-「下载」按添加时间显示最新任务。可以搜索任务名、筛选状态和分类，或新建磁力链接和 HTTP(S) 种子链接任务。点进任务查看进度、路径、速度和做种信息。删除需要确认，后台会强制保留文件。顶部「发现」和「订阅」菜单提供影视排行、番剧、播放日程、RSS 订阅和自动下载规则。
+「下载」按添加时间显示最新任务。可以搜索任务名、筛选状态和分类，或新建磁力链接和 HTTP(S) 种子链接任务。点进任务查看进度、路径、速度和做种信息。删除需要确认，后台会强制保留文件。左侧可折叠侧边栏提供搜索、下载、影视排行、番剧、播放日程、RSS 订阅和自动下载入口，底部状态栏实时显示 qBittorrent 速率和自动升级状态，右上角支持浅色/深色主题切换。
+
+## 自动升级
+
+应用支持自动拉取 GitHub 仓库（默认 `zydovech/fnos-mantoupt`）的最新稳定 Release 并完成安全自升级：
+
+- 后台定期查询 GitHub Releases API；若遇 API 限流或网络受限，会自动回退至 `github.com/<owner>/<repo>/releases/latest` 重定向解析最新版本号。
+- 下载 `mantoupt.fpk` 前后严格校验 `SHA256SUMS.txt` / GitHub 资产摘要与 FPK 内部 `manifest` 的 `appname`、架构和 `app.tgz` MD5 校验和，解压到应用数据目录并运行新版本 `--version` 自检，通过后原子切换并无缝重启（保留原进程号与 Unix Socket）。
+- 点击左侧边栏底部版本号或右上角更新图标，可查看升级状态、手动检查更新、一键升级、切换拉取的 GitHub 仓库地址、调整检查周期（支持每 1 小时至每 3 天）、配置可选的 GitHub HTTPS 加速前缀，或一键回滚到 FPK 安装包自带版本。
+- 仓库内置 [`.github/workflows/release.yml`](.github/workflows/release.yml)：推送新版本到 `main` 分支、推送 `v*` 标签或手动触发 workflow 时，GitHub Actions 会自动运行全部前后端测试、使用官方 `fnpack 1.3.4` 打包 `mantoupt.fpk`、校验产物并发布带 `SHA256SUMS.txt` 的 GitHub Release，供飞牛 NAS 自动拉取升级。
 
 ## 手机端
 
@@ -31,7 +40,7 @@ go vet ./...
 FNPACK=./tools/fnpack ./scripts/build.sh
 ```
 
-构建生成的 mantoupt.fpk 是未签名的自用安装包。用飞牛应用中心的「手动安装」上传。升级前同步调整 fpk/manifest、web/manifest.json 和前端包版本。配置存放在应用数据目录，升级沿用已有配置。
+构建生成的 mantoupt.fpk 是未签名的自用安装包。用飞牛应用中心的「手动安装」上传。发布新版本时同步调整 `fpk/manifest`、`web/manifest.json` 和 `web/package.json` 版本号并推送到 GitHub，GitHub Actions 会自动构建并发布 Release，已安装应用即可自动拉取升级（升级沿用已有配置）。
 
 ## 首次配置
 
