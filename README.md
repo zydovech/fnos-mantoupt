@@ -18,7 +18,7 @@
 
 - 后台定期查询 GitHub Releases API；若遇 API 限流或网络受限，会自动回退至 `github.com/<owner>/<repo>/releases/latest` 重定向解析最新版本号。
 - 下载 `mantoupt.fpk` 前后严格校验 `SHA256SUMS.txt` / GitHub 资产摘要与 FPK 内部 `manifest` 的 `appname`、架构和 `app.tgz` MD5 校验和，解压到应用数据目录并运行新版本 `--version` 自检，通过后原子切换并无缝重启（保留原进程号与 Unix Socket）。
-- 点击左侧边栏底部版本号或右上角更新图标，可查看升级状态、手动检查更新、一键升级、切换拉取的 GitHub 仓库地址、调整检查周期（支持每 1 小时至每 3 天）、配置可选的 GitHub HTTPS 加速前缀，或一键回滚到 FPK 安装包自带版本。
+- 默认开启后台自动检查与自动升级，免配置使用；点击左侧边栏底部版本号或顶栏更新图标可查看当前版本状态并一键检查/立即更新。
 - 仓库内置 [`.github/workflows/release.yml`](.github/workflows/release.yml)：推送新版本到 `main` 分支、推送 `v*` 标签或手动触发 workflow 时，GitHub Actions 会自动运行全部前后端测试、使用官方 `fnpack 1.3.4` 打包 `mantoupt.fpk`、校验产物并发布带 `SHA256SUMS.txt` 的 GitHub Release，供飞牛 NAS 自动拉取升级。
 
 ## 手机端
