@@ -183,7 +183,7 @@ jobs:
               mantoupt.fpk \
               SHA256SUMS.txt \
               "$source_zip" \
-              --title "馒头 PT ${VERSION} · 飞牛 x86_64" \
+              --title "追影 ${VERSION} · 飞牛 x86_64" \
               --target "$GITHUB_SHA" \
               --generate-notes
             echo "Published new release $TAG."

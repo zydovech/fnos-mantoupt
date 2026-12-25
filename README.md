@@ -1,8 +1,8 @@
-# 馒头 PT for fnOS
+# 追影（CineFlow）for fnOS
 
-这是一个面向 x86_64 飞牛 NAS 的原生 FPK。飞牛负责安装、启停、桌面入口和登录校验。Go 服务使用独立应用用户运行，通过 Unix Socket 接收飞牛统一网关的请求。界面由 Vue 3 和 uni-app H5 构建，运行时无需 Docker 或 Node.js。
+这是一个面向 x86_64 飞牛 NAS 的原生影视发现与下载管理 FPK（底层包标识保持 `mantoupt` 以兼容无缝升级）。飞牛负责安装、启停、桌面入口和登录校验。Go 服务使用独立应用用户运行，通过 Unix Socket 接收飞牛统一网关的请求。界面由 Vue 3 和 uni-app H5 构建，运行时无需 Docker 或 Node.js。
 
-在飞牛桌面打开「馒头 PT」，或从同一域名的 `/app/mantoupt/` 访问。仅飞牛管理员可用。管理员共享 NAS 上的一份 PT、TMDB 和 qBittorrent 配置。建议用局域网或配置了可信 HTTPS 的飞牛入口访问。
+在飞牛桌面打开「追影」，或从同一域名的 `/app/mantoupt/` 访问。仅飞牛管理员可用。管理员共享 NAS 上的一份 PT、TMDB 和 qBittorrent 配置。建议用局域网或配置了可信 HTTPS 的飞牛入口访问。
 
 ## 搜索与下载
 
@@ -23,7 +23,7 @@
 
 ## 手机端
 
-在手机的飞牛 App 里打开「馒头 PT」。[飞牛 App 的 WebUI 容器](https://developer.fnnas.com/docs/core-concepts/app-entry/) 从 1.36.0 起支持自定义导航。应用请求隐藏默认标题、返回键和手机状态栏，首页海报延伸到屏幕顶端。飞牛保留右上角菜单，详情页有独立返回键。更早的客户端仍显示系统标题栏。
+在手机的飞牛 App 里打开「追影」。[飞牛 App 的 WebUI 容器](https://developer.fnnas.com/docs/core-concepts/app-entry/) 从 1.36.0 起支持自定义导航。应用请求隐藏默认标题、返回键和手机状态栏，首页海报延伸到屏幕顶端。飞牛保留右上角菜单，详情页有独立返回键。更早的客户端仍显示系统标题栏。
 
 手机竖屏下可以左右滑动首页剧照和海报，点海报或「搜资源」按片名和分类检索。底部导航可以切换搜索、下载、发现和订阅。下载列表可直接暂停或恢复，点进详情才能移除任务。点右上角的加号打开新建任务面板。
 
@@ -46,7 +46,7 @@ FNPACK=./tools/fnpack ./scripts/build.sh
 
 应用连接同一台飞牛上的 qBittorrent Web UI，地址为 `http://127.0.0.1:8085`。升级时保留原有配置，不需要重复导入。
 
-首次安装时，在开发机的仓库目录外创建仅本人可读写的 `credentials.json`。将以下四个空字符串分别填入 qBittorrent 用户名、密码、TMDB API 密钥和馒头 PT API 密钥。
+首次安装时，在开发机的仓库目录外创建仅本人可读写的 `credentials.json`。将以下四个空字符串分别填入 qBittorrent 用户名、密码、TMDB API 密钥和 M-Team（馒头）PT API 密钥。
 
 ```json
 {

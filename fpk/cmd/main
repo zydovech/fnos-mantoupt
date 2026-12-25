@@ -84,7 +84,7 @@ start() {
     local target
     target="$(select_bin)"
     if [[ ! -x "$target" ]]; then
-        fail "应用程序不可执行，请重新安装馒头 PT。"
+        fail "应用程序不可执行，请重新安装追影。"
     fi
     if launch_bin "$target"; then
         return 0
@@ -95,7 +95,7 @@ start() {
             return 0
         fi
     fi
-    fail "馒头 PT 启动失败，请检查应用数据目录中的 service.log。"
+    fail "追影启动失败，请检查应用数据目录中的 service.log。"
 }
 
 stop() {
@@ -108,7 +108,7 @@ stop() {
         fi
         sleep 0.1
     done
-    fail "馒头 PT 未能按时停止，请稍后重试。"
+    fail "追影未能按时停止，请稍后重试。"
 }
 
 case "${1:-}" in

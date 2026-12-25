@@ -58,7 +58,7 @@ const refreshing = shallowRef(false)
 const updateInfo = shallowRef(null)
 const showUpdate = shallowRef(false)
 const updateAvailable = computed(() => hasAvailableUpdate(updateInfo.value))
-const appVersion = computed(() => updateInfo.value?.currentVersion || '1.6.0')
+const appVersion = computed(() => updateInfo.value?.currentVersion || '1.6.1')
 const dark = computed(() => theme.value === 'dark')
 
 let timer
@@ -156,9 +156,9 @@ onUnmounted(() => {
   <UpdateModal v-if="showUpdate" :initial-status="updateInfo" @close="showUpdate = false" @updated="updateInfo = $event" />
 
   <aside class="sidebar" :class="{ collapsed }" aria-label="主导航">
-    <a href="#" class="brand" aria-label="馒头 PT 首页" @click.prevent="navigate('search')">
-      <img :src="logo" width="32" height="32" alt="" />
-      <span class="brand-name">馒头 PT</span>
+    <a href="#" class="brand" aria-label="追影首页" @click.prevent="navigate('search')">
+      <img :src="logo" width="34" height="34" alt="" />
+      <span class="brand-name"><strong>追影</strong><small>CineFlow</small></span>
     </a>
 
     <nav class="side-nav">
@@ -185,7 +185,7 @@ onUnmounted(() => {
           <i v-if="updateAvailable" class="dot"></i>
         </span>
         <span class="ver-meta">
-          <strong>{{ updateAvailable ? '可升级' : '馒头 PT' }}</strong>
+          <strong>{{ updateAvailable ? '可升级' : '追影' }}</strong>
           <small>v{{ appVersion }}</small>
         </span>
       </button>
@@ -331,10 +331,25 @@ button::after { border: 0; }
   box-shadow: 0 4px 12px rgba(37, 99, 235, 0.16);
 }
 .brand-name {
-  font-size: 17px;
-  font-weight: 700;
-  letter-spacing: -.01em;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
   white-space: nowrap;
+}
+.brand-name strong {
+  font-size: 16.5px;
+  font-weight: 740;
+  line-height: 1.15;
+  letter-spacing: .01em;
+  color: var(--ink);
+}
+.brand-name small {
+  font-size: 11px;
+  font-weight: 560;
+  line-height: 1.1;
+  letter-spacing: .04em;
+  color: var(--muted);
 }
 .side-nav {
   flex: 1;

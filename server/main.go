@@ -22,7 +22,7 @@ const qbBase = "http://127.0.0.1:8085"
 const tmdbBase = "https://api.themoviedb.org/3/"
 const ptBase = "https://api.m-team.cc/api/"
 
-var appVersion = "1.6.0"
+var appVersion = "1.6.1"
 var updateRepo = "zydovech/fnos-mantoupt"
 
 func resolveWWWDir() string {
@@ -131,7 +131,7 @@ func (a *application) handler(www http.FileSystem) http.Handler {
 			return
 		}
 		if r.Header.Get("X-Mantou-Request") != "1" {
-			problem(w, 403, "请从馒头 PT 打开")
+			problem(w, 403, "请从追影应用打开")
 			return
 		}
 		r.Body = http.MaxBytesReader(w, r.Body, 1<<20)

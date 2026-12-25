@@ -277,7 +277,7 @@ func TestAutoUpgradeEndToEndAndRollback(t *testing.T) {
 		case "/repos/zydovech/fnos-mantoupt/releases/latest":
 			writeJSON(w, 200, githubRelease{
 				TagName:     "v1.7.0",
-				Name:        "馒头 PT 1.7.0",
+				Name:        "追影 1.7.0",
 				Body:        "支持自动升级",
 				PublishedAt: "2026-12-25T00:00:00Z",
 				HTMLURL:     "https://github.com/zydovech/fnos-mantoupt/releases/tag/v1.7.0",

@@ -668,7 +668,7 @@ func (u *updater) fetchLatestViaRedirect(ctx context.Context, repo, proxyURL str
 	ver := strings.TrimPrefix(strings.TrimPrefix(tag, "v"), "V")
 	return &githubRelease{
 		TagName: tag,
-		Name:    "馒头 PT " + ver,
+		Name:    "追影 " + ver,
 		HTMLURL: base + "/tag/" + tag,
 		Assets: []githubAsset{
 			{

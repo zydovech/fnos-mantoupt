@@ -34,7 +34,7 @@ const pageTitles = {
 }
 
 export function pageTitle(page) {
-  return pageTitles[page] || '馒头 PT'
+  return pageTitles[page] || '追影'
 }
 
 export function navigationState(route) {
