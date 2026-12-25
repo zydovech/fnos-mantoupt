@@ -58,7 +58,7 @@ const refreshing = shallowRef(false)
 const updateInfo = shallowRef(null)
 const showUpdate = shallowRef(false)
 const updateAvailable = computed(() => hasAvailableUpdate(updateInfo.value))
-const appVersion = computed(() => updateInfo.value?.currentVersion || '1.6.2')
+const appVersion = computed(() => updateInfo.value?.currentVersion || '1.6.3')
 const dark = computed(() => theme.value === 'dark')
 
 let timer

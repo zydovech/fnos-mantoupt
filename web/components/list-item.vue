@@ -35,9 +35,9 @@ function search() {
         <UserRound v-if="person" :size="28" /><Clapperboard v-else :size="28" />
         <span>{{ item.title }}</span>
       </div>
-      <span v-if="item.rating && Number(item.rating) > 0" class="rating"><Star :size="12" fill="currentColor" />{{ item.rating }}</span>
+      <span v-if="item.rating && Number(item.rating) > 0" class="rating"><Star :size="11" fill="currentColor" />{{ item.rating }}</span>
       <a v-if="!person" href="#" aria-label="搜索 PT 资源" title="搜索 PT 资源" @click.stop.prevent="search">
-        <Search :size="16" />
+        <Search :size="13" :stroke-width="2.2" />
       </a>
     </div>
     <strong :title="item.title">{{ item.title }}</strong>
@@ -93,44 +93,46 @@ function search() {
   align-items: center;
   justify-content: center;
   z-index: 1;
+  background: rgba(15, 23, 42, 0.64);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-sizing: border-box;
 }
 .rating {
-  left: 8px;
-  bottom: 8px;
-  gap: 4px;
-  font-size: 12px;
+  left: 7px;
+  bottom: 7px;
+  height: 22px;
+  gap: 3px;
+  font-size: 11.5px;
   font-weight: 650;
-  color: white;
-  padding: 2px 6px;
+  color: #fff;
+  padding: 0 6px;
   border-radius: 6px;
-  background: rgba(15, 23, 42, 0.82);
   font-variant-numeric: tabular-nums;
 }
 .rating svg { color: #ffd16e; }
 .art a {
-  top: 8px;
-  right: 8px;
-  width: 31px;
-  height: 31px;
-  color: var(--ink);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  box-shadow: var(--card-shadow);
-  border-radius: 50%;
+  right: 7px;
+  bottom: 7px;
+  width: 24px;
+  height: 24px;
+  color: rgba(255, 255, 255, 0.94);
+  border-radius: 7px;
   opacity: 0;
-  transition: opacity .18s, background .15s, color .15s;
+  transition: opacity .18s, background .15s, border-color .15s, color .15s;
 }
 .cover:hover a,.cover:focus-within a { opacity: 1; }
 .cover:hover img { transform: scale(1.035); }
-.art a:hover,.art a:focus-visible { background: var(--action); color: white; border-color: transparent; }
+.art a:hover,.art a:focus-visible { background: var(--action); color: #fff; border-color: transparent; }
 strong,small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
 strong { margin-top: 10px; font-size: 14px; font-weight: 550; line-height: 20px; }
 .cover:hover strong,.cover:focus-within strong { color: var(--accent); }
 small { color: var(--muted); font-size: 12px; margin-top: 3px; line-height: 17px; }
-@media (hover: none) { .art a { opacity: 1; } }
+@media (hover: none) { .art a { opacity: .92; } }
 @media (max-width: 700px) {
   .cover { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-  .cover:active .art { opacity: .8; }
+  .cover:active .art { opacity: .82; }
   .cover:hover img { transform: none; }
   .art img { -webkit-touch-callout: none; }
   strong {
@@ -144,9 +146,9 @@ small { color: var(--muted); font-size: 12px; margin-top: 3px; line-height: 17px
     overflow-wrap: anywhere;
   }
   small { margin-top: 2px; }
-  .rating { font-size: 12px; left: 7px; bottom: 6px; }
-  .art a { top: 6px; right: 6px; width: 31px; height: 31px; opacity: 1; }
-  .art a::before { content: ''; position: absolute; inset: -6px -6px -7px -7px; }
-  .art a:active { background: var(--action); color: white; }
+  .rating { left: 6px; bottom: 6px; height: 22px; font-size: 11px; padding: 0 5px; }
+  .art a { right: 6px; bottom: 6px; width: 24px; height: 24px; opacity: .92; }
+  .art a::before { content: ''; position: absolute; inset: -10px; }
+  .art a:active { background: var(--action); color: #fff; border-color: transparent; }
 }
 </style>

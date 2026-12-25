@@ -1,6 +1,7 @@
 <script setup>
-import { nextTick, onBeforeUnmount, onMounted, shallowRef } from 'vue'
-import { ArrowDownToLine, ChevronDown, CircleAlert, Folder, Link2, LoaderCircle, X } from 'lucide-vue-next'
+import { computed, nextTick, onBeforeUnmount, onMounted, shallowRef } from 'vue'
+import { ArrowDownToLine, CircleAlert, Folder, Link2, LoaderCircle, X } from 'lucide-vue-next'
+import OptionPicker from './OptionPicker.vue'
 
 const props = defineProps({
   api: { type: Object, required: true },
@@ -11,6 +12,7 @@ const emit = defineEmits(['added', 'cancel'])
 const dialog = shallowRef()
 const url = shallowRef('')
 const category = shallowRef(props.initialCategory)
+const categoryOptions = computed(() => [['', '无分类'], ...props.categories.map(item => [item, item])])
 const busy = shallowRef(false)
 const error = shallowRef('')
 
@@ -70,11 +72,7 @@ async function submit() {
       <div class="category-row">
         <div class="field-label"><Folder :size="18" />任务分类</div>
         <div class="category-field">
-          <select v-model="category" aria-label="任务分类" :disabled="busy">
-            <option value="">无分类</option>
-            <option v-for="item in categories" :key="item" :value="item">{{ item }}</option>
-          </select>
-          <ChevronDown :size="15" />
+          <OptionPicker v-model="category" :options="categoryOptions" label="任务分类" variant="field" align-right :disabled="busy" />
         </div>
       </div>
       <footer>

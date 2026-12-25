@@ -3,6 +3,7 @@ import { TMDBAPI } from '@/utils/api.js'
 import LoadingMore from '@/components/loading-more.vue'
 
 import ListItem from '@/components/list-item.vue'
+import OptionPicker from '@/components/OptionPicker.vue'
 import { commonMixin } from '@/mixins/common-mixin.js'
 
 export default {
@@ -10,8 +11,8 @@ export default {
 	mixins: [commonMixin],
 	components: {
 		LoadingMore,
-
-		ListItem
+		ListItem,
+		OptionPicker
 	},
 	data() {
 		return {
@@ -210,9 +211,8 @@ export default {
   <section class="library">
     <header class="library-head">
       <h1>番剧</h1>
-      <select aria-label="年份" :value="currentYear" @change="onYearChange({year:Number($event.target.value),index:$event.target.selectedIndex})">
-        <option v-for="item in years.slice(1)" :key="item.value" :value="item.value">{{ item.name }}</option>
-      </select>
+      <OptionPicker :model-value="currentYear" :options="years.slice(1)" label="选择年份"
+        @change="val => onYearChange({ year: Number(val), index: years.slice(1).findIndex(y => y.value === Number(val)) })" />
     </header>
     <div class="library-tabs">
       <a v-for="item in seasons" :key="item.key" href="#" :class="{active:currentSeason===item.key}" @click.prevent="selectSeason(item.key)">{{ item.name }}</a>

@@ -3,6 +3,7 @@ import { TMDBAPI } from '../../utils/api.js'
 import { GenresManager } from '../../utils/genres.js'
 import LoadingMore from '../../components/loading-more.vue'
 import ListItem from '../../components/list-item.vue'
+import OptionPicker from '../../components/OptionPicker.vue'
 import { Search, X } from 'lucide-vue-next'
 
 export default {
@@ -10,7 +11,8 @@ export default {
 	components: {
 		LoadingMore,
 		ListItem,
-        Search, X
+		OptionPicker,
+		Search, X
 	},
 	data() {
 		return {
@@ -97,6 +99,15 @@ export default {
 
 		categories() {
 			return this.allCategories[this.currentContentType] || this.allCategories.movie
+		},
+		categoryOptions() {
+			return this.categories.map(item => ({ value: item.key, label: item.name }))
+		},
+		genreOptions() {
+			return [{ value: '', label: '全部类型' }, ...this.genres.map(item => ({ value: item.id, label: item.name }))]
+		},
+		countryOptions() {
+			return [{ value: '', label: '全部地区' }, ...this.countries.map(item => ({ value: item.iso_3166_1, label: item.native_name }))]
 		}
 	},
 
@@ -289,8 +300,9 @@ export default {
 			}
 		},
 
-		onYearChange(e) {
-			var index = e.target.selectedIndex
+		onYearChange(val) {
+			var index = this.years.findIndex(item => String(item.value) === String(val))
+			if (index < 0) return
 			var selectedYear = this.years[index].value
 			if (this.currentYear !== selectedYear) {
 				this.currentYear = selectedYear
@@ -770,20 +782,10 @@ export default {
       <a v-for="item in contentTypes" :key="item.key" href="#" :class="{active:currentContentType===item.key}" @click.prevent="selectContentType(item.key)">{{ item.name }}</a>
     </div>
     <div class="library-filter">
-      <select aria-label="榜单" :value="currentCategory" @change="selectCategory($event.target.value)">
-        <option v-for="item in categories" :key="item.key" :value="item.key">{{ item.name }}</option>
-      </select>
-      <select aria-label="类型" :value="currentGenre || ''" @change="selectGenre(Number($event.target.value) || null)">
-        <option value="">全部类型</option>
-        <option v-for="item in genres" :key="item.id" :value="item.id">{{ item.name }}</option>
-      </select>
-      <select v-if="['tv','movie'].includes(currentContentType)" aria-label="地区" :value="currentCountry || ''" @change="selectCountry($event.target.value || null)">
-        <option value="">全部地区</option>
-        <option v-for="item in countries" :key="item.iso_3166_1" :value="item.iso_3166_1">{{ item.native_name }}</option>
-      </select>
-      <select v-if="['top_rated','popular'].includes(currentCategory)" aria-label="年份" :value="currentYear" @change="onYearChange">
-        <option v-for="item in years" :key="item.value" :value="item.value">{{ item.name }}</option>
-      </select>
+      <OptionPicker :model-value="currentCategory" :options="categoryOptions" label="榜单" @change="selectCategory" />
+      <OptionPicker :model-value="currentGenre || ''" :options="genreOptions" label="类型" @change="val => selectGenre(Number(val) || null)" />
+      <OptionPicker v-if="['tv','movie'].includes(currentContentType)" :model-value="currentCountry || ''" :options="countryOptions" label="地区" @change="val => selectCountry(val || null)" />
+      <OptionPicker v-if="['top_rated','popular'].includes(currentCategory)" :model-value="currentYear" :options="years" label="年份" @change="onYearChange" />
     </div>
     <div v-if="error" class="lib-state">{{ error }}<a href="#" class="secondary" @click.prevent="loadRankingData">重试</a></div>
     <div v-else-if="!rankingData.length" class="lib-state">{{ loading ? '正在加载…' : '暂无内容' }}</div>

@@ -1,11 +1,13 @@
 <script>
 import { TMDBAPI } from '../../utils/api.js'
 import ListItem from '../../components/list-item.vue'
+import OptionPicker from '../../components/OptionPicker.vue'
 
 export default {
 	name: 'SchedulePage',
 	components: {
-		ListItem
+		ListItem,
+		OptionPicker
 	},
 
 	computed: {
@@ -13,6 +15,11 @@ export default {
     entries() {
       const fields = { movie: 'movies', tv: 'tvShows', reality: 'reality', anime: 'anime' }
       return this.selectedDay?.[fields[this.currentContentType]] || []
+    },
+    countryOptions() {
+      const list = [['CN', '中国'], ['JP', '日本']]
+      if (this.currentContentType !== 'anime') list.push(['KR', '韩国'])
+      return list
     }
   },
   data() {
@@ -563,9 +570,7 @@ export default {
   <section class="library">
     <header class="library-head">
       <h1>播放日程</h1>
-      <select aria-label="地区" :value="selectedCountry" @change="selectCountry($event.target.value)">
-        <option value="CN">中国</option><option value="JP">日本</option><option v-if="currentContentType !== 'anime'" value="KR">韩国</option>
-      </select>
+      <OptionPicker :model-value="selectedCountry" :options="countryOptions" label="选择地区" @change="selectCountry" />
     </header>
     <div class="library-tabs">
       <a v-for="[key,name] in [['anime','动漫'],['reality','真人秀'],['tv','电视剧'],['movie','电影']]" :key="key" href="#"

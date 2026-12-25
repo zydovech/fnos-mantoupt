@@ -177,9 +177,12 @@
   .library:has(> .library-tabs) .library-head h1 { display:none; }
   .library:has(> .library-tabs) .library-head { min-height:0; padding:8px 0 6px; }
   .library:has(> .library-tabs) .library-head .library-query { width:100%; height:44px; background:var(--surface); }
-  .library:has(> .library-tabs) .library-head:has(> select) { float:right; padding:2px 0 0 6px; }
-  .library:has(> .library-tabs) .library-head:has(> select) + .library-tabs { margin-right:0; padding-right:0; gap:7px; }
-  .library:has(> .library-tabs) .library-head:has(> select) + .library-tabs a { min-width:34px; font-size:14px; }
+  .library:has(> .library-tabs) .library-head:has(> select),
+  .library:has(> .library-tabs) .library-head:has(> .option-picker) { float:right; padding:2px 0 0 6px; }
+  .library:has(> .library-tabs) .library-head:has(> select) + .library-tabs,
+  .library:has(> .library-tabs) .library-head:has(> .option-picker) + .library-tabs { margin-right:0; padding-right:0; gap:7px; }
+  .library:has(> .library-tabs) .library-head:has(> select) + .library-tabs a,
+  .library:has(> .library-tabs) .library-head:has(> .option-picker) + .library-tabs a { min-width:34px; font-size:14px; }
   .library-head select { padding:0 23px 0 8px; background-position:right 5px center; }
   .library select, .library-query, .library .secondary { height: 40px; font-size: 14px; border-radius: 10px; }
   .library-query { width: min(65%, 290px); gap: 7px; padding-inline: 10px; background: var(--surface); }
@@ -225,10 +228,13 @@
     margin: 0 auto;
   }
   .library-filter { flex-wrap: nowrap; margin-top: 14px; }
-  .library-filter select {
+  .library-filter select,
+  .library-filter .option-picker {
     flex: 1 1 0;
     min-width: 0;
     max-width: none;
+  }
+  .library-filter select {
     padding: 0 23px 0 10px;
     background-position: right 6px center;
   }
@@ -242,6 +248,8 @@
   .cover-grid { grid-template-columns: repeat(auto-fill,minmax(min(114px,30%),1fr)); gap: 17px 10px; padding: 0; background: transparent; border: 0; border-radius: 0; box-shadow: none; }
 }
 @media (max-width: 435px) {
-  .library-filter:has(select:nth-child(4)) { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .library-filter select { font-size: 13px; width: 100%; }
+  .library-filter:has(select:nth-child(4)),
+  .library-filter:has(.option-picker:nth-child(4)) { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .library-filter select,
+  .library-filter .option-picker { width: 100%; }
 }

@@ -22,7 +22,7 @@ const qbBase = "http://127.0.0.1:8085"
 const tmdbBase = "https://api.themoviedb.org/3/"
 const ptBase = "https://api.m-team.cc/api/"
 
-var appVersion = "1.6.2"
+var appVersion = "1.6.3"
 var updateRepo = "zydovech/fnos-mantoupt"
 
 func resolveWWWDir() string {

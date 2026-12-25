@@ -213,7 +213,7 @@ onBeforeUnmount(() => {
         <div class="hero-top">
           <div class="version-line">
             <span class="ver-label">当前版本</span>
-            <strong class="ver-num">v{{ status?.currentVersion || '1.6.2' }}</strong>
+            <strong class="ver-num">v{{ status?.currentVersion || '1.6.3' }}</strong>
             <span v-if="status?.isOverride" class="origin-tag">在线更新版</span>
           </div>
           <span class="state-pill" :class="badge.cls">

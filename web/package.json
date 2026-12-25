@@ -1,6 +1,6 @@
 {
   "name": "fnos-mantoupt",
-  "version": "1.6.2",
+  "version": "1.6.3",
   "description": "追影（CineFlow）飞牛 NAS 影视发现与下载管理应用",
   "scripts": {
     "build": "UNI_INPUT_DIR=. uni build -p h5",

@@ -2,11 +2,12 @@
 import { computed, onMounted, onUnmounted, shallowRef } from 'vue'
 import { onReachBottom, onShow } from '@dcloudio/uni-app'
 import {
-  Search, X, History, Trash2, ChevronDown, ArrowDown, ArrowUp,
+  Search, X, History, Trash2, ArrowDown, ArrowUp,
   ArrowDownWideNarrow, ArrowUpWideNarrow
 } from 'lucide-vue-next'
 import Spotlight from '../../components/Spotlight.vue'
 import ReleaseLine from '../../components/ReleaseLine.vue'
+import OptionPicker from '../../components/OptionPicker.vue'
 import { describeRelease } from '../../utils/release.js'
 import { createPosterLoader } from '../../utils/poster.js'
 import PTAPI from '../../utils/pt-api.js'
@@ -217,10 +218,7 @@ function discount({ discount, discountEndTime }) {
           <a href="#" :title="descending ? '降序，切换为升序' : '升序，切换为降序'" @click.prevent="orderBy(sort)">
             <ArrowDownWideNarrow v-if="descending" :size="16" /><ArrowUpWideNarrow v-else :size="16" />
           </a>
-          <select :value="sort" aria-label="排序方式" @change="orderBy($event.target.value)">
-            <option v-for="[value, label] in sortFields" :key="value" :value="value">{{ label }}</option>
-          </select>
-          <ChevronDown :size="13" />
+          <OptionPicker :model-value="sort" :options="sortFields" label="排序方式" variant="inline" @change="orderBy" />
         </div>
       </div>
       <div v-if="releases.length" class="seed-list">
@@ -332,11 +330,10 @@ small { max-width: 115px; color: var(--muted); font-size: 12px; overflow: hidden
 .filters a { padding: 5px 12px; font-size: 13px; color: var(--muted); border-radius: 8px; font-weight: 500; transition: background .15s, color .15s; }
 .filters a:hover { background: var(--raised); color: var(--ink); }
 .filters a[aria-current] { background: var(--tint); color: var(--accent); font-weight: 620; }
-.sort { color: var(--muted); margin-left: auto; font-size: 13px; background: var(--surface-soft); border: 1px solid var(--line); border-radius: 9px; padding: 0 8px 0 4px; height: 32px; }
+.sort { color: var(--muted); margin-left: auto; font-size: 13px; background: var(--surface-soft); border: 1px solid var(--line); border-radius: 9px; padding: 0 6px 0 4px; height: 32px; gap: 2px; }
 .sort a { padding: 5px; }
-.sort select { border: 0; background: transparent; color: var(--ink-secondary); font-size: 13px; appearance: none; padding-right: 18px; font-weight: 500; }
-.sort svg:last-child { pointer-events: none; margin-left: -14px; }
-.sort a:hover, .sort select:hover { color: var(--accent); }
+.sort :deep(.picker-trigger) { color: var(--ink-secondary); font-weight: 500; }
+.sort a:hover { color: var(--accent); }
 
 .seed-list {
   --release-gap: clamp(10px, 1.2vw, 22px);
@@ -460,7 +457,7 @@ small { max-width: 115px; color: var(--muted); font-size: 12px; overflow: hidden
   .filters a[aria-current]::after { content: ""; position: absolute; bottom: 0; height: 3px; width: 20px; background: currentColor; border-radius: 2px; }
   .sort { background: transparent; border: 0; padding: 0; height: auto; }
   .sort a { padding: 0 8px; height: 44px; }
-  .sort select { height: 44px; }
+  .sort :deep(.picker-trigger) { height: 44px; font-size: 14px; }
   .feedback { font-size: 14px; text-align: center; min-height: 34vh; }
   .feedback button, .next { min-height: 44px; }
 }

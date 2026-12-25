@@ -1,8 +1,9 @@
 <script setup>
 import { computed, reactive, shallowRef } from 'vue'
 import { onLoad, onShow } from '@dcloudio/uni-app'
-import { Check, ChevronDown, FolderDown, ListFilter, Plus, Rss } from 'lucide-vue-next'
+import { Check, FolderDown, ListFilter, Plus, Rss } from 'lucide-vue-next'
 import { QBAPI } from '@/utils/qb-api.js'
+import OptionPicker from '@/components/OptionPicker.vue'
 import RulePreview from '../auto-download/RulePreview.vue'
 
 const api = new QBAPI()
@@ -29,6 +30,8 @@ const form = reactive({
 })
 const paths = computed(() => [...new Set(Object.values(categories.value).map(item => item.savePath).filter(Boolean))])
 const categoryNames = computed(() => [...new Set([...Object.keys(categories.value), form.category].filter(Boolean))])
+const categoryOptions = computed(() => [['', '无分类'], ...categoryNames.value.map(name => [name, name])])
+const pathOptions = computed(() => [['', '手动输入'], ...paths.value.map(path => [path, path])])
 const canSave = computed(() => !saving.value && !loading.value && !error.value &&
   form.name.trim() && form.urls.length && (!form.customPath || form.path.trim()))
 
@@ -180,13 +183,7 @@ async function saveRule() {
         <view class="section-heading full"><FolderDown :size="17" /> 下载设置</view>
         <view class="field">
           <text class="label">下载分类</text>
-          <view class="select">
-            <select v-model="form.category" class="sub-field" aria-label="下载分类" :disabled="saving">
-              <option value="">无分类</option>
-              <option v-for="name in categoryNames" :key="name" :value="name">{{ name }}</option>
-            </select>
-            <ChevronDown :size="15" class="select-arrow" />
-          </view>
+          <OptionPicker v-model="form.category" :options="categoryOptions" label="下载分类" variant="field" :disabled="saving" />
         </view>
         <view class="field">
           <text class="label">标签</text>
@@ -199,11 +196,8 @@ async function saveRule() {
           </button>
           <view v-if="form.customPath" class="name-line path-line">
             <input v-model="form.path" aria-label="自定义保存目录" class="sub-field" :disabled="saving" :maxlength="-1" placeholder="输入 qBittorrent 可访问的保存路径" />
-            <select v-if="paths.length" class="sub-field paths" aria-label="选择分类路径" :disabled="saving"
-              :value="paths.includes(form.path) ? form.path : ''" @change="form.path = $event.target.value">
-              <option value="">手动输入</option>
-              <option v-for="path in paths" :key="path" :value="path">{{ path }}</option>
-            </select>
+            <OptionPicker v-if="paths.length" class="paths" :model-value="paths.includes(form.path) ? form.path : ''"
+              :options="pathOptions" label="选择分类路径" variant="field" :disabled="saving" @change="form.path = $event" />
           </view>
         </view>
       </view>

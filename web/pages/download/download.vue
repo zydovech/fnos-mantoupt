@@ -2,11 +2,12 @@
 import { computed, shallowRef, watch } from 'vue'
 import { onHide, onPullDownRefresh, onReachBottom, onShow, onUnload } from '@dcloudio/uni-app'
 import {
-  ArrowDown, ArrowDownWideNarrow, ArrowUp, ArrowUpWideNarrow, ChevronDown, CircleAlert,
+  ArrowDown, ArrowDownWideNarrow, ArrowUp, ArrowUpWideNarrow, CircleAlert,
   Inbox, Plus, RefreshCw, Search, X
 } from 'lucide-vue-next'
 import MediaGlyph from '../../components/MediaGlyph.vue'
 import AddTorrent from '../../components/AddTorrent.vue'
+import OptionPicker from '../../components/OptionPicker.vue'
 import TorrentActions from '../../components/TorrentActions.vue'
 import TorrentStatus from '../../components/TorrentStatus.vue'
 import { QBAPI } from '../../utils/qb-api.js'
@@ -30,6 +31,7 @@ const sort = shallowRef('added_on')
 const descending = shallowRef(true)
 const category = shallowRef('')
 const categories = shallowRef([])
+const categoryOptions = computed(() => [['', '全部分类'], ...categories.value.map(item => [item, item])])
 const showAdd = shallowRef(false)
 const search = shallowRef('')
 const keyword = computed(() => search.value.trim().toLowerCase())
@@ -40,7 +42,6 @@ const error = shallowRef('')
 const limit = shallowRef(pageSize)
 const hasMore = shallowRef(false)
 const extraFilter = computed(() => otherFilters.find(([key]) => key === filter.value))
-const sortedBy = computed(() => sorts.find(([key]) => key === sort.value)[1])
 const matches = computed(() => searching.value
   ? tasks.value.filter(task => task.name.toLowerCase().includes(keyword.value))
   : tasks.value)
@@ -171,34 +172,20 @@ onPullDownRefresh(async () => {
         <div class="tabs">
           <button v-for="[key, label] in filters" :key="key" :class="{ selected: filter === key }"
             :aria-pressed="filter === key" @click="filter = key">{{ label }}</button>
-          <div class="choice more" :class="{ selected: extraFilter }">
-            {{ extraFilter?.[1] || '更多' }}<ChevronDown :size="13" />
-            <select :value="extraFilter?.[0] || ''" aria-label="更多状态" @change="filter = $event.target.value">
-              <option value="" disabled>更多状态</option>
-              <option v-for="[key, label] in otherFilters" :key="key" :value="key">{{ label }}</option>
-            </select>
-          </div>
+          <OptionPicker class="choice more" :class="{ selected: extraFilter }"
+            :model-value="extraFilter?.[0] || ''" :options="otherFilters" label="更多状态" placeholder="更多"
+            variant="inline" @change="filter = $event" />
         </div>
         <div class="tools">
-          <div class="choice">
-            <span class="truncate">{{ category || '全部分类' }}</span>
-            <ChevronDown :size="14" />
-            <select v-model="category" aria-label="任务分类">
-              <option value="">全部分类</option>
-              <option v-for="item in categories" :key="item" :value="item">{{ item }}</option>
-            </select>
-          </div>
+          <OptionPicker v-model="category" class="choice category-choice" :options="categoryOptions" label="任务分类"
+            variant="inline" />
           <div class="sort-by">
             <button aria-label="切换排序方向" :title="descending ? '当前降序' : '当前升序'" @click="descending = !descending">
               <ArrowDownWideNarrow v-if="descending" :size="16" />
               <ArrowUpWideNarrow v-else :size="16" />
             </button>
-            <div class="choice">
-              {{ sortedBy }}<ChevronDown :size="14" />
-              <select :value="sort" aria-label="排序方式" @change="selectSort($event.target.value)">
-                <option v-for="[key, label] in sorts" :key="key" :value="key">{{ label }}</option>
-              </select>
-            </div>
+            <OptionPicker class="choice" :model-value="sort" :options="sorts" label="排序方式"
+              variant="inline" @change="selectSort" />
           </div>
         </div>
       </div>
@@ -282,9 +269,7 @@ button { padding: 0; margin: 0; border: 0; background: transparent; color: inher
 .sort-by { gap: 4px; }
 .sort-by button { padding: 6px 4px; }
 .choice { position: relative; gap: 5px; }
-.choice select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
-.choice:focus-within { outline: 2px solid var(--accent); border-radius: 6px; }
-.choice .truncate { max-width: 110px; }
+.category-choice :deep(.picker-text) { max-width: 110px; }
 .truncate { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .task {
   display: grid;
@@ -383,8 +368,7 @@ button { padding: 0; margin: 0; border: 0; background: transparent; color: inher
     background: var(--accent);
     border-radius: 2px;
   }
-  .choice select { font-size: 16px; }
-  .choice .truncate { max-width: min(32vw, 150px); }
+  .category-choice :deep(.picker-text) { max-width: min(32vw, 150px); }
   .tools { gap: 10px; font-size: 13px; }
   .tools .choice { height: 44px; }
   .sort-by { gap: 0; }
